@@ -1,6 +1,6 @@
 /*!
 			* Editoria11y accessibility checker
-			* @version 3.0.4-1122
+			* @version 3.0.4-1207
 			* @author John Jameson
 			* @license GPLv2
 			* @copyright © 2026 Princeton University.
@@ -2116,7 +2116,7 @@ function findShadowComponents(option) {
     });
   }
 }
-const version = "3.0.4-1122";
+const version = "3.0.4-1207";
 const sprite = {
   alts: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M160 80l352 0c9 0 16 7 16 16l0 224c0 8.8-7.2 16-16 16l-21 0L388 179c-4-7-12-11-20-11s-16 4-20 11l-52 80-12-17c-5-6-12-10-19-10s-15 4-19 10L176 336 160 336c-9 0-16-7-16-16l0-224c0-9 7-16 16-16zM96 96l0 224c0 35 29 64 64 64l352 0c35 0 64-29 64-64l0-224c0-35-29-64-64-64L160 32c-35 0-64 29-64 64zM48 120c0-13-11-24-24-24S0 107 0 120L0 344c0 75 61 136 136 136l320 0c13 0 24-11 24-24s-11-24-24-24l-320 0c-49 0-88-39-88-88l0-224zm208 24a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg>',
   close: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M343 151c13-13 13-33 0-46s-33-13-45 0L192 211 87 105c-13-13-33-13-45 0s-13 33 0 45L147 256 41 361c-13 13-13 33 0 45s33 13 45 0L192 301 297 407c13 13 33 13 45 0s13-33 0-45L237 256 343 151z"></path></svg>',
@@ -3585,10 +3585,10 @@ function checkImages() {
     const warningTest = link ? "LINK_ALT_MAYBE_BAD_WARNING" : "ALT_MAYBE_BAD_WARNING";
     if (State.option.checks[warningTest]) {
       const words = altText.trim().split(/\s+/);
-      const wordCount = words.length;
+      const wordCount2 = words.length;
       const totalDelimiterCount = (altText.match(/[_-]/g) || []).length;
       const isNumberString = /^(?:\s*\d){5,}\s*$/.test(altText);
-      const isPureFilename = totalDelimiterCount >= 4 && wordCount <= 2;
+      const isPureFilename = totalDelimiterCount >= 4 && wordCount2 <= 2;
       const containsSlug = words.some((word) => (word.match(/[_-]/g) || []).length >= 4);
       const hasTooMuchNoise = isNumberString || isPureFilename || containsSlug;
       if (hasTooMuchNoise) {
@@ -6350,12 +6350,12 @@ function computeReadability(textArray, lang2) {
       return pageText.split(splitter).filter(Boolean);
     };
     const wordsArr = lixWords();
-    const wordCount = wordsArr.length;
+    const wordCount2 = wordsArr.length;
     const longWordsCount = wordsArr.filter((w) => w.length > 6).length;
     const sentenceCount = splitSentences().length || 1;
-    const score = Math.round(wordCount / sentenceCount + longWordsCount * 100 / wordCount);
-    const avgWordsPerSentence = Number((wordCount / sentenceCount).toFixed(1));
-    const complexWords = Math.round(100 * (longWordsCount / wordCount));
+    const score = Math.round(wordCount2 / sentenceCount + longWordsCount * 100 / wordCount2);
+    const avgWordsPerSentence = Number((wordCount2 / sentenceCount).toFixed(1));
+    const complexWords = Math.round(100 * (longWordsCount / wordCount2));
     let difficultyToken;
     if (score <= 40) {
       difficultyToken = "GOOD";
@@ -6371,7 +6371,7 @@ function computeReadability(textArray, lang2) {
       averageWordsPerSentence: avgWordsPerSentence,
       complexWords,
       difficultyToken,
-      wordCount,
+      wordCount: wordCount2,
       charCount: pageText.length
     };
   }
@@ -6390,12 +6390,12 @@ function checkReadability() {
   }
   if (State.option.headless) return;
   if (computed && result.wordCount > 30) {
-    const { score, difficultyLevel, averageWordsPerSentence, complexWords, wordCount } = result;
+    const { score, difficultyLevel, averageWordsPerSentence, complexWords, wordCount: wordCount2 } = result;
     Constants.Panel.readabilityInfo.innerHTML = `${Math.ceil(score)} <span class="readability-score">${difficultyLevel}</span>`;
     const details = [
       [Lang._("AVG_SENTENCE"), Math.ceil(averageWordsPerSentence)],
       [Lang._("COMPLEX_WORDS"), `${complexWords}%`],
-      [Lang._("TOTAL_WORDS"), wordCount]
+      [Lang._("TOTAL_WORDS"), wordCount2]
     ].map(([label, value]) => `<li><strong>${label}</strong> ${value}</li>`).join("");
     Constants.Panel.readabilityDetails.innerHTML = details;
   } else {
@@ -7107,6 +7107,95 @@ function drawResult(result, index) {
     result.markEntry = entry;
   }
 }
+const TEXT_BLOCKS = /* @__PURE__ */ new Set(["P", "LI", "BLOCKQUOTE", "DD", "DT", "FIGCAPTION", "TD", "TH"]);
+const NESTED_TEXT_BLOCKS = "p, li, blockquote, dd, dt, figcaption, td, th";
+const HEADING_TAG = /^H[1-6]$/;
+const SUBHEADING_MAX_WORDS = 300;
+function wordCount(text) {
+  return String(text ?? "").trim().split(/\s+/u).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+}
+const isHeading = ($el) => HEADING_TAG.test($el.tagName) || $el.getAttribute("role") === "heading" && $el.hasAttribute("aria-level");
+function checkNoSubheadings() {
+  const rule = State.option.checks.QA_NO_SUBHEADINGS;
+  if (!rule) return;
+  const maxWords = Number(rule.maxWords) > 0 ? Number(rule.maxWords) : SUBHEADING_MAX_WORDS;
+  const sections = [];
+  let section = null;
+  let root = null;
+  Elements.Found.Everything.forEach(($el) => {
+    const heading = isHeading($el);
+    if (!heading && (!TEXT_BLOCKS.has($el.tagName) || $el.querySelector(NESTED_TEXT_BLOCKS))) {
+      return;
+    }
+    const elRoot = Constants.Root.areaToCheck.find((area) => area.contains($el)) ?? null;
+    if (heading || elRoot !== root) {
+      root = elRoot;
+      section = null;
+      if (heading) return;
+    }
+    const words = wordCount(getText($el));
+    if (!words) return;
+    if (!section) {
+      section = { element: $el, words: 0 };
+      sections.push(section);
+    }
+    section.words += words;
+  });
+  sections.filter((part) => part.words > maxWords).forEach((part) => {
+    pushResult$1({
+      test: "QA_NO_SUBHEADINGS",
+      element: part.element,
+      type: "warning",
+      args: [part.words, maxWords],
+      dismiss: getText(part.element).slice(0, 100)
+    });
+  });
+}
+let unaliasedSource = null;
+let unaliasedPatterns = [];
+function compilePatterns(patterns) {
+  const list = Array.isArray(patterns) ? patterns : [patterns];
+  return list.filter((pattern) => typeof pattern === "string" && pattern !== "").flatMap((pattern) => {
+    try {
+      return [new RegExp(pattern, "i")];
+    } catch (error) {
+      console.warn(`Editoria11y: HREF_UNALIASED pattern ${pattern} is invalid`, error);
+      return [];
+    }
+  });
+}
+function checkUnaliasedLinks() {
+  const rule = State.option.checks.HREF_UNALIASED;
+  if (!rule?.patterns) return;
+  if (rule.patterns !== unaliasedSource) {
+    unaliasedSource = rule.patterns;
+    unaliasedPatterns = compilePatterns(rule.patterns);
+  }
+  if (!unaliasedPatterns.length) return;
+  const { host } = window.location;
+  Elements.Found.Links.forEach(($el) => {
+    const href = $el.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    let url2;
+    try {
+      url2 = new URL(href, document.baseURI);
+    } catch {
+      return;
+    }
+    if (!/^https?:$/.test(url2.protocol) || url2.host !== host) return;
+    const path = url2.pathname + url2.search;
+    if (unaliasedPatterns.some((pattern) => pattern.test(path))) {
+      pushResult$1({
+        test: "HREF_UNALIASED",
+        element: $el,
+        type: "warning",
+        args: [href],
+        inline: true,
+        dismiss: href
+      });
+    }
+  });
+}
 function prepareCustomRuleset() {
   State.option.customRules?.forEach((cr) => {
     Lang.testNames[cr.testKey] = cr.testName;
@@ -7200,6 +7289,8 @@ function checkCustomRuleset() {
       });
     });
   }
+  checkNoSubheadings();
+  checkUnaliasedLinks();
 }
 function resetCaches() {
   resetGetText();
@@ -10212,6 +10303,7 @@ const testNames = {
   HREF_FTP: "FTP links no longer open in browsers",
   HREF_APP_LINK: "This link opens an app",
   HREF_REDIRECT_APP: "This link redirects to an app or email address",
+  HREF_UNALIASED: "This link uses a system path instead of a readable address",
   LINK_PLACEHOLDER_ALT: "This linked alt text may be a placeholder",
   LINK_STOPWORD: "This link only contains generic words",
   LINK_STOPWORD_ARIA: "The purpose of this link is visually hidden",
@@ -10238,6 +10330,7 @@ const testNames = {
   QA_IN_PAGE_LINK: "Broken same-page link",
   QA_JUSTIFY: "Do not justify text",
   QA_NESTED_COMPONENTS: "Nested interactive layout components",
+  QA_NO_SUBHEADINGS: "Does this long text need subheadings?",
   QA_PDF: "Is there an alternative for this PDF?",
   QA_SMALL_TEXT: "Text is too small",
   QA_STRONG_ITALICS: "Large blocks of emphasized text are harder to read",
@@ -10346,6 +10439,7 @@ const tips = {
   HREF_FTP: '<p>Web browsers cannot open "ftp:" links. Check whether the file is also available at an "https://" address, or provide users with instructions for downloading file transfer software:</p>',
   HREF_APP_LINK: "<p>This link opens another program, such as a calendar, meeting or music app, instead of a web page. Confirm it opens the right app, and that visitors without that app have another way to reach this content:</p>",
   HREF_REDIRECT_APP: "<p>This link forwards visitors to an app or an email address instead of a web page. Confirm that this is intentional, or update the link.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>",
+  HREF_UNALIASED: `<p><strong>Link:</strong> <code>%(LINK)</code></p><p>This is the page's internal system address. If the page also has a readable address, linking the system path gives it a second address, which search engines may list as a duplicate.</p><p>${why.fix}Choose the page in the link dialog, or link its readable address.</p>`,
   LINK_NEW_TAB: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Set this link to open in the same tab, or <a href="https://itmaybejj.github.io/linkpurpose/">warn users</a> first.</p><div class="why"><p>Readers can always <em>choose</em> to open a link in a new tab. When a link forces open a new tab, it is often confusing or annoying, especially for assistive device users who wonder why their browser's "back" button stopped working.</p><p>Note: forms are the exception. When the user is filling out a form, opening a link in the same window could cause them to lose their work, so links within forms usually open in new tabs.</p></div>`,
   LINK_PLACEHOLDER_ALT: `<p><strong>Alt text:</strong> <i>%(alt)</i></p><p>${why.fix}Use the title of the link destination as alt text for linked images.</p>${why.imageLinks}`,
   LINK_STOPWORD: `<p>Link text: <i>%(ERROR)</i></p><p>${why.fix}Use link text that describes its destination.</p>${why.links}`,
@@ -10369,6 +10463,7 @@ const tips = {
   QA_IN_PAGE_LINK: `<p><strong>URL:</strong> <i>#%(ID)</i></p><p><strong>Link:</strong> <code>%(TEXT)</code></p><p>The link target does not match any elements on this page.</p><div class="why"><p>Note for developers: if this is not a normal link, and the link target is a placeholder for a JavaScript event, make sure to test that it works when clicked with a keyboard before adding this to the checker ignore list.</p></div>`,
   QA_JUSTIFY: `<p>Justified text inserts extra spaces to align paragraphs to both the left and right margins. The irregular gaps from line to line make the text more difficult to read for many people.</p><p>${why.fix}Use left-aligned text.</p>`,
   QA_NESTED_COMPONENTS: "Avoid nesting interactive layout components, such as placing accordions within other accordions, or placing tabs inside accordions and vice versa. This can complicate navigation, increase cognitive overload, and lead to people overlooking content.",
+  QA_NO_SUBHEADINGS: `<p>This text runs for %(WORDS) words without a heading. Long blocks of text are hard to skim, for visitors and for search engines.</p><p>${why.fix}Add a subheading at least every %(MAX) words, where the topic changes.</p>${why.headings}`,
   QA_PDF: `<p><strong>Link:</strong> <i>%(TEXT)</i></p><p>${why.fix}Do one of the following:</p><ul><li>Link to a Web page instead,</li><li><em>Also</em> link to a Web page or editable document, so this PDF is only the "printable" option, or</li><li>At a minimum make sure this PDF is readable with screen readers by <a href='https://webaim.org/techniques/acrobat/' target='_blank'>manually checking that it has been tagged</a> with headings, column reading order, table headers, and alt text.</li>	</ul>	<div class="why"><p>Tip: mobile and assistive device users almost universally prefer Web pages to PDFs. PDFs do not reflow for mobile devices, and are often missing tags that must be present to navigate their text with screen readers.</p></div>`,
   QA_SMALL_TEXT: `<p><strong>Text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Stay above 80% of the default font size. Small text is hard to read, particularly for those with low vision.</p>`,
   QA_STRONG_ITALICS: `<p><strong>Text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Reserve bold and italic for key words and phrases.</p><div class="why"><p>Note: if this is a quotation, the blockquote tag can be used to set it apart.</p></div>`,
@@ -11016,6 +11111,13 @@ const defaults = {
       sources: ""
     },
     // useless without sources.
+    // Editoria11y checks in rulesets/custom-ruleset.js. Both are opt-in.
+    // true, or { maxWords: 300 }: words allowed between headings.
+    QA_NO_SUBHEADINGS: false,
+    // { patterns: ['^/node/\\d+/?(?:\\?|$)'] }: regular expressions tested
+    // against the path and query string of links to the page's own host.
+    // Useless without patterns.
+    HREF_UNALIASED: false,
     QA_STRONG_ITALICS: true,
     QA_IN_PAGE_LINK: true,
     QA_DOCUMENT: false,

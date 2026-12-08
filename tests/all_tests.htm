@@ -379,6 +379,28 @@
 		<p>Duplicate anchors</p>
 		<p class="positive"><a id="dupe" href="#dupe">Anchor 1</a> <a id="dupe" href="#dupe">Anchor 2</a></p>
 
+		<p>Links to a system path instead of a readable address (HREF_UNALIASED patterns match /node/123)</p>
+		<p class="positive"><a href="/node/123">Annual report on turtle habitats</a></p>
+		<p class="positive"><a href="/node/123?page=2">Second page of the annual report</a></p>
+		<p class="negative"><a href="/node/add">Add a page about turtles</a></p>
+		<p class="negative"><a href="/turtles/annual-report">Readable address of the annual report</a></p>
+		<p class="negative"><a href="https://example.com/node/123">Annual report on another site</a></p>
+
+		<h2 id="text-structure">Text structure</h2>
+
+		<h3 id="long-text-without-subheadings">Long text without subheadings (QA_NO_SUBHEADINGS over 150 words)</h3>
+		<div class="positive">
+			<p>Turtles are reptiles of the order Testudines, characterized by a special shell developed mainly from their ribs. Modern turtles are divided into two major groups, the side-necked turtles and the hidden neck turtles, which differ in the way the head retracts. There are many living and recently extinct species of turtles, including land-dwelling tortoises and freshwater terrapins. They are found on most continents, some islands and, in the case of sea turtles, much of the ocean.</p>
+			<p>Like other reptiles, birds and mammals, they breathe air and do not lay eggs underwater, although many species live in or around water. Genetic evidence typically places them in close relation to crocodilians and birds. The shell of a turtle is made of bone that is covered by a horny layer of scutes. Turtles are ectotherms, so their internal temperature varies with their environment. They are generally considered to be among the longest-lived animals on the planet, and some individuals are known to have lived for more than a century.</p>
+		</div>
+
+		<h3 id="text-with-subheadings">Text with subheadings</h3>
+		<div class="negative">
+			<p>Turtles are reptiles of the order Testudines, characterized by a special shell developed mainly from their ribs. Modern turtles are divided into two major groups, the side-necked turtles and the hidden neck turtles, which differ in the way the head retracts. There are many living and recently extinct species of turtles, including land-dwelling tortoises and freshwater terrapins.</p>
+			<h4>Habitat</h4>
+			<p>Like other reptiles, birds and mammals, they breathe air and do not lay eggs underwater, although many species live in or around water. Genetic evidence typically places them in close relation to crocodilians and birds. The shell of a turtle is made of bone that is covered by a horny layer of scutes. Turtles are ectotherms, so their internal temperature varies with their environment.</p>
+		</div>
+
 		<h2 id="tables">Tables</h2>
 
 		<h3 id="tables-without-valid-headers">Tables without valid headers</h3>
@@ -797,6 +819,12 @@
 					// Quality assurance checks
 					QA_BAD_LINK: {
 						sources: '[href*="tugboatqa.com"]',
+					},
+					QA_NO_SUBHEADINGS: {
+						maxWords: 150,
+					},
+					HREF_UNALIASED: {
+						patterns: ['^/node/\\d+/?(?:\\?|$)'],
 					},
 					QA_STRONG_ITALICS: true,
 					QA_IN_PAGE_LINK: true,

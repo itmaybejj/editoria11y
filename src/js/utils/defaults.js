@@ -488,6 +488,13 @@ export const defaults = {
     QA_BAD_LINK: {
       sources: '',
     }, // useless without sources.
+    // Editoria11y checks in rulesets/custom-ruleset.js. Both are opt-in.
+    // true, or { maxWords: 300 }: words allowed between headings.
+    QA_NO_SUBHEADINGS: false,
+    // { patterns: ['^/node/\\d+/?(?:\\?|$)'] }: regular expressions tested
+    // against the path and query string of links to the page's own host.
+    // Useless without patterns.
+    HREF_UNALIASED: false,
     QA_STRONG_ITALICS: true,
     QA_IN_PAGE_LINK: true,
     QA_DOCUMENT: false, // Todo CMS consider.
