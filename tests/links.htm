@@ -170,6 +170,9 @@
 			<p class="embed-linked"><a href="/no-such-embed">A link to the missing video</a></p>
 			<div class="embed-media"><video title="Tour" controls><source src="/tour.mp4" type="video/mp4"><track kind="captions" src="/missing.vtt" label="English"></video></div>
 			<div class="embed-fine"><audio title="Talk" controls src="/talk.mp3"></audio></div>`;
+		// The built-in embed checks flag any frame or audio for manual review.
+		// Off here, so a result button on an embed can only be the link checker's.
+		options.embeddedContentPlugin = false;
 		options.brokenLinksEmbeds = !window.location.search.includes('noEmbeds');
 		if (window.location.search.includes('stringEmbeds')) {
 			// Not a boolean: warned about and treated as off.

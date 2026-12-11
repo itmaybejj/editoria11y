@@ -631,7 +631,8 @@ test.describe('Link checker results', () => {
   test('paints flagged embedded content on its frame or player with brokenLinksEmbeds', async ({
     page,
   }) => {
-    await gotoPainted(page, `${PAGE}?embeds`);
+    // Visualizing repaints only when a result waits behind the visualizers.
+    await gotoPainted(page, `${PAGE}?embeds&deferChecks`);
     expect(await hasResult(page, 'embed-frame'), 'The frame gets a result button').toBe(true);
     expect(await hasResult(page, 'embed-linked'), 'The link to the same URL still does').toBe(
       true,

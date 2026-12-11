@@ -66,6 +66,6 @@ test.describe('Split configuration labels', () => {
 
   test('content checks get no label in dev mode', async ({ page }) => {
     await gotoPainted(page, '/tests/all_tests.htm');
-    expect(await tipLabel(page, 'HREF_UNALIASED')).toBeNull();
+    expect(await tipLabel(page, 'QA_BLOCKQUOTE')).toBeNull();
   });
 });
