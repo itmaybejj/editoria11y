@@ -8,31 +8,35 @@ import checkReadability from '../../sa11y-js/rulesets/readability';
 import sprite from '../elements/sprite.js';
 import { State } from '../../sa11y-js/core/state.js';
 import { UI } from './ui.js';
-import { linkTypes, isLinkResult, isWarningStyled } from '../utils/result-types.js';
+import { linkTypes, isLinkResult, isSeoResult, isWarningStyled } from '../utils/result-types.js';
 import { displayHref, linkStatusLabel } from '../rulesets/broken-links.js';
 import { jumpTo } from './run.js';
 
 const linkTypeClasses = Object.values(linkTypes).map((type) => type.className);
+const iconClasses = ['ed11y-link', 'ed11y-seo', ...linkTypeClasses];
 
 // Paints the toggle with the error or warning colors of the result's
-// severity; link-check results also get their own class, icon and label.
-// Runs on create and on every adoption, because a target can move between
-// `link` and `linkManual` across rechecks without changing the
+// severity; link-check results also get their own class, icon and label, and
+// SEO checks (the seoChecks option) their own class and icon while not
+// dismissed. Runs on create and on every adoption, because a target can move
+// between `link` and `linkManual` across rechecks without changing the
 // dismissable/dismissed pair that the adoption path already compares.
 const decorateToggle = (toggle, result, dismissed) => {
-  const wasLink = toggle.classList.contains('ed11y-link');
-  toggle.classList.remove('ed11y-link', ...linkTypeClasses);
+  const hadIcon = toggle.classList.contains('ed11y-link') || toggle.classList.contains('ed11y-seo');
+  toggle.classList.remove(...iconClasses);
   toggle.classList.toggle('dismissable', isWarningStyled(result) && !dismissed);
+  const severityLabel = () => (result.type !== 'error' ? Lang._('WARNING') : Lang._('ERROR'));
   if (isLinkResult(result)) {
     const linkType = linkTypes[result.type];
     toggle.classList.add('ed11y-link', linkType.className);
     toggle.setAttribute('aria-label', Lang._(linkType.badge));
     toggle.innerHTML = dismissed ? sprite.linkHidden : sprite.linkBroken;
-  } else if (wasLink) {
-    toggle.setAttribute(
-      'aria-label',
-      result.type !== 'error' ? Lang._('WARNING') : Lang._('ERROR'),
-    );
+  } else if (!dismissed && isSeoResult(result)) {
+    toggle.classList.add('ed11y-seo');
+    toggle.setAttribute('aria-label', severityLabel());
+    toggle.innerHTML = sprite.seo;
+  } else if (hadIcon) {
+    toggle.setAttribute('aria-label', severityLabel());
     toggle.innerHTML = dismissed ? sprite.dismiss : '';
   }
 };

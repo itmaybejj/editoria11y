@@ -229,7 +229,7 @@ export const tips = {
 	SRC_MARKED_BROKEN: '<p>Please update this embed URL if it is still broken:</p>',
 	SRC_ACCESS: '<p>This embed loads content that anonymous visitors cannot see. Confirm that this is intentional:</p>',
 	SRC_UNVERIFIABLE: '<p>The embed might be fine, but the server blocked the link checker. Please confirm it works as intended:</p>',
-	SRC_REDIRECT: '<p>This content in this embed has been redirected to a different URL. Please update the embed code if this is still the content you want displayed.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>',
+	SRC_REDIRECT: '<p>The content in this embed has been redirected to a different URL. Please update the embed code if this is still the content you want displayed.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>',
 	SRC_SERVER_ERROR: `<p>The embedded content's site returned an error or did not respond. Please confirm it works:</p>`,
 	HREF_BAD_HOST: '<p>The site name in this link is not valid. Look for a typo:</p>',
 	HREF_MALFORMED: '<p>The address may contain a space or a character that is not allowed in links:</p>',
@@ -333,6 +333,7 @@ export const interfaceStrings = {
 	issueContent: 'Content issue',
 	issueDeveloper: 'Developer issue',
 	issueTemplate: 'Template issue',
+	issueSEO: 'SEO issue', // Translate to "Search issue" in languages without SEO acronym usage
 	linkBrokenBadge: 'Broken link',
 	linkManualBadge: 'Check this link',
 	linkHiddenBadge: 'Hidden link alert',

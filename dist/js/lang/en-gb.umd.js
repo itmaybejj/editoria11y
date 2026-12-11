@@ -480,6 +480,14 @@
     HREF_UNVERIFIABLE: "This link needs a manual check",
     HREF_REDIRECT: "This link redirects to a different site",
     HREF_SERVER_ERROR: "The linked site may be down",
+    // Link checker results on embedded content (brokenLinksEmbeds).
+    SRC_BROKEN: "This embedded content is missing",
+    SRC_UNPUBLISHED: "Did you mean to embed unpublished content?",
+    SRC_MARKED_BROKEN: "This embed was marked broken by an editor",
+    SRC_ACCESS: "Did you mean to embed password-protected content?",
+    SRC_UNVERIFIABLE: "This embed needs a manual check",
+    SRC_REDIRECT: "This embed redirects to a different site",
+    SRC_SERVER_ERROR: "The embedded site may be down",
     // Link checker reasons, which refine the statuses above.
     HREF_BAD_HOST: "This link is broken",
     HREF_MALFORMED: "This link address has a typo",
@@ -494,7 +502,7 @@
     HREF_FTP: "FTP links no longer open in browsers",
     HREF_APP_LINK: "This link opens an app",
     HREF_REDIRECT_APP: "This link redirects to an app or email address",
-    HREF_UNALIASED: "This link uses a system path instead of a readable address",
+    HREF_UNALIASED: "This link uses an unaliased system path",
     LINK_PLACEHOLDER_ALT: "This linked alt text may be a placeholder",
     LINK_STOPWORD: "This link only contains generic words",
     LINK_STOPWORD_ARIA: "The purpose of this link is visually hidden",
@@ -617,6 +625,14 @@
     HREF_UNVERIFIABLE: "<p>The link might be fine, but the server blocked the link checker. Please open the link and confirm it works:</p>",
     HREF_REDIRECT: "<p>Please confirm the redirect is valid, and consider updating the link to the new address.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>",
     HREF_SERVER_ERROR: "<p>The linked site returned an error or did not respond. Open the link and confirm it works:</p>",
+    // Link checker results on embedded content. The ruleset appends the source after these.
+    SRC_BROKEN: "<p>The embedded URL did not exist when last checked, so visitors may see an empty frame or broken player. Please confirm it is gone, then fix or remove this embed:</p>",
+    SRC_UNPUBLISHED: "<p>Please publish the embedded content or update the embed URL:</p>",
+    SRC_MARKED_BROKEN: "<p>Please update this embed URL if it is still broken:</p>",
+    SRC_ACCESS: "<p>This embed loads content that anonymous visitors cannot see. Confirm that this is intentional:</p>",
+    SRC_UNVERIFIABLE: "<p>The embed might be fine, but the server blocked the link checker. Please confirm it works as intended:</p>",
+    SRC_REDIRECT: "<p>The content in this embed has been redirected to a different URL. Please update the embed code if this is still the content you want displayed.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>",
+    SRC_SERVER_ERROR: `<p>The embedded content's site returned an error or did not respond. Please confirm it works:</p>`,
     HREF_BAD_HOST: "<p>The site name in this link is not valid. Look for a typo:</p>",
     HREF_MALFORMED: "<p>The address may contain a space or a character that is not allowed in links:</p>",
     HREF_SCHEME_TYPO: '<p>The start of this link (such as "https://" or "mailto:") is misspelled or incomplete, so browsers cannot open it:</p>',
@@ -630,7 +646,7 @@
     HREF_FTP: '<p>Web browsers cannot open "ftp:" links. Check whether the file is also available at an "https://" address, or provide users with instructions for downloading file transfer software:</p>',
     HREF_APP_LINK: "<p>This link opens another program, such as a calendar, meeting or music app, instead of a web page. Confirm it opens the right app, and that visitors without that app have another way to reach this content:</p>",
     HREF_REDIRECT_APP: "<p>This link forwards visitors to an app or an email address instead of a web page. Confirm that this is intentional, or update the link.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>",
-    HREF_UNALIASED: `<p><strong>Link:</strong> <code>%(LINK)</code></p><p>This is the page's internal system address. If the page also has a readable address, linking the system path gives it a second address, which search engines may list as a duplicate.</p><p>${why$1.fix}Choose the page in the link dialog, or link its readable address.</p>`,
+    HREF_UNALIASED: `<p><strong>Link:</strong> <code>%(LINK)</code></p><p>Use the canonical alias instead, so search engines only index the meaningful URL.</p><p>${why$1.fix}Click through to see where this redirects to, and then use that URL.</p>`,
     LINK_NEW_TAB: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>${why$1.fix}Set this link to open in the same tab, or <a href="https://itmaybejj.github.io/linkpurpose/">warn users</a> first.</p><div class="why"><p>Readers can always <em>choose</em> to open a link in a new tab. When a link forces open a new tab, it is often confusing or annoying, especially for assistive device users who wonder why their browser's "back" button stopped working.</p><p>Note: forms are the exception. When the user is filling out a form, opening a link in the same window could cause them to lose their work, so links within forms usually open in new tabs.</p></div>`,
     LINK_PLACEHOLDER_ALT: `<p><strong>Alt text:</strong> <i>%(alt)</i></p><p>${why$1.fix}Use the title of the link destination as alt text for linked images.</p>${why$1.imageLinks}`,
     LINK_STOPWORD: `<p>Link text: <i>%(ERROR)</i></p><p>${why$1.fix}Use link text that describes its destination.</p>${why$1.links}`,
@@ -719,6 +735,8 @@
     issueContent: "Content issue",
     issueDeveloper: "Developer issue",
     issueTemplate: "Template issue",
+    issueSEO: "SEO issue",
+    // Translate to "Search issue" in languages without SEO acronym usage
     linkBrokenBadge: "Broken link",
     linkManualBadge: "Check this link",
     linkHiddenBadge: "Hidden link alert",
@@ -830,7 +848,8 @@
     HEADING_MISSING_ONE: `<p>${why.fix}Tag the page title as a level 1 heading, to mark the beginning of the document outline.</p>${why.headings}`,
     HEADING_SKIPPED_LEVEL: `<p>This heading skipped from <code>level %(prevLevel)</code> to <code>level %(level)</code>. From a screen reader, this sounds like content is missing.</p><p>${why.fix}Adjust levels to form an accurate outline, without gaps.</p>${why.headings}`,
     HEADING_UNPRONOUNCEABLE: `<p>Empty headings create confusing gaps in the page outline.</p><p>${why.fix}Add human-readable text to this heading, or convert it to a paragraph.</p>${why.headings}`,
-    QA_BLOCKQUOTE: `<p><strong>Suspiciously short quotation:</strong> <i>%(TEXT)</i></p><p>${why.fix}If this is a heading and not a quotation, tag it as a heading so it appears in the page outline.</p>${why.headings}`
+    QA_BLOCKQUOTE: `<p><strong>Suspiciously short quotation:</strong> <i>%(TEXT)</i></p><p>${why.fix}If this is a heading and not a quotation, tag it as a heading so it appears in the page outline.</p>${why.headings}`,
+    QA_NO_SUBHEADINGS: `<p>This text runs for %(WORDS) words without a heading. Long blocks of text are hard to skim, for visitors and for search engines.</p><p>${why.fix}Add a subheading at least every %(MAX) words, where the topic changes.</p>${why.headings}`
   };
   const britishInterfaceStrings = {
     PANEL_HEADING: "Show visualisers",

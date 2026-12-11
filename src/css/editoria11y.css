@@ -1065,16 +1065,16 @@ ed11y-element-result[data-ed11y-open="true"] {
 			}
 		}
 
-		/* Link-check results: icon instead of a glyph. Colors come from
-		   .dismissable (or its absence), like any other result. */
-		&.ed11y-link {
+		/* Link-check and SEO results: icon instead of a glyph. Colors come
+		   from .dismissable (or its absence), like any other result. */
+		&.ed11y-link,
+		&.ed11y-seo {
 			&::before {
 				content: "";
 			}
 
 			svg {
 				width: 0.9em;
-				margin: 0.2em 0 0;
 				vertical-align: top;
 			}
 		}

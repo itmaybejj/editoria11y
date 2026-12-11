@@ -656,7 +656,10 @@
 				console.log("Tests not on page", testsFound);*/
 			});
 
+			// ?seoChecks=KEY,KEY replaces the default seoChecks list.
+			const seoChecksParam = new URLSearchParams(location.search).get('seoChecks');
 			const ed11y = new Ed11y.Ed11y({
+				...(seoChecksParam === null ? {} : { seoChecks: seoChecksParam.split(',').filter(Boolean) }),
 				alertMode: 'assertive',
 				//baseFontSize: 18,
 				//theme : 'sleekTheme',

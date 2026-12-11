@@ -223,6 +223,11 @@ export const defaults = {
   // checkRoots: false, // todo document change
   // ignoreElements: '', // todo document change
 
+  // Test keys drawn with the SEO icon instead of the warning/error glyph.
+  // Replaces, rather than extends, this list: include the defaults to keep
+  // them. Dismissed results keep the usual dismissed glyph.
+  seoChecks: ['HREF_UNALIASED'],
+
   splitConfiguration: false,
   /*
   // List checks and config for reporting results not shown to editors.

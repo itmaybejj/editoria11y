@@ -80,6 +80,14 @@ const testNames = {
 	HREF_UNVERIFIABLE: 'Ce lien nécessite une vérification manuelle',
 	HREF_REDIRECT: 'Ce lien redirige vers un autre site',
 	HREF_SERVER_ERROR: 'Le site lié est peut-être hors service',
+	// Link checker results on embedded content (brokenLinksEmbeds).
+	SRC_BROKEN: 'Ce contenu intégré est introuvable',
+	SRC_UNPUBLISHED: 'Vouliez-vous intégrer un contenu non publié ?',
+	SRC_MARKED_BROKEN: 'Ce contenu intégré a été marqué comme brisé par un éditeur',
+	SRC_ACCESS: 'Vouliez-vous intégrer un contenu protégé par mot de passe ?',
+	SRC_UNVERIFIABLE: 'Ce contenu intégré nécessite une vérification manuelle',
+	SRC_REDIRECT: 'Ce contenu intégré redirige vers un autre site',
+	SRC_SERVER_ERROR: 'Le site du contenu intégré est peut-être hors service',
 	// Link checker reasons, which refine the statuses above.
 	HREF_BAD_HOST: 'Ce lien est brisé',
 	HREF_MALFORMED: 'L’adresse de ce lien contient une faute de frappe',
@@ -94,6 +102,7 @@ const testNames = {
 	HREF_FTP: 'Les liens FTP ne s’ouvrent plus dans les navigateurs',
 	HREF_APP_LINK: 'Ce lien ouvre une application',
 	HREF_REDIRECT_APP: 'Ce lien redirige vers une application ou une adresse électronique',
+	HREF_UNALIASED: 'Ce lien utilise un chemin système sans alias',
 	LINK_PLACEHOLDER_ALT: 'Ce texte alternatif lié est peut-être un texte de remplacement',
 	LINK_STOPWORD: 'Ce lien contient uniquement des mots génériques',
 	LINK_STOPWORD_ARIA: 'L’objet de ce lien est visuellement masqué',
@@ -120,6 +129,7 @@ const testNames = {
 	QA_IN_PAGE_LINK: 'Lien interne cassé',
 	QA_JUSTIFY: 'Ne pas justifier le texte',
 	QA_NESTED_COMPONENTS: 'Composants interactifs imbriqués',
+	QA_NO_SUBHEADINGS: 'Ce long texte a-t-il besoin d’intertitres ?',
 	QA_PDF: 'Existe-t-il une alternative à ce PDF ?',
 	QA_SMALL_TEXT: 'Texte trop petit',
 	QA_STRONG_ITALICS: 'De grands blocs de texte accentué sont difficiles à lire',
@@ -298,6 +308,14 @@ export const tips = {
 	HREF_UNVERIFIABLE: `<p>Le lien fonctionne peut-être, mais le serveur a bloqué le vérificateur de liens. Veuillez ouvrir le lien et confirmer qu’il fonctionne :</p>`,
 	HREF_REDIRECT: `<p>Veuillez confirmer que la redirection est valide et envisager de mettre à jour le lien avec la nouvelle adresse.</p><p><strong>Redirige vers :</strong> %(redirectsTo)</p>`,
 	HREF_SERVER_ERROR: `<p>Le site lié a renvoyé une erreur ou n’a pas répondu. Ouvrez le lien et confirmez qu’il fonctionne :</p>`,
+	// Link checker results on embedded content. The ruleset appends the source after the tip.
+	SRC_BROKEN: `<p>L’adresse du contenu intégré n’existait pas lors de la dernière vérification ; les visiteurs risquent donc de voir un cadre vide ou un lecteur multimédia défectueux. Veuillez confirmer qu’elle n’existe plus, puis corriger ou supprimer ce contenu intégré :</p>`,
+	SRC_UNPUBLISHED: `<p>Veuillez publier le contenu intégré ou mettre à jour son adresse :</p>`,
+	SRC_MARKED_BROKEN: `<p>Veuillez mettre à jour l’adresse de ce contenu intégré s’il est toujours brisé :</p>`,
+	SRC_ACCESS: `<p>Ce contenu intégré charge une ressource que les visiteurs non connectés ne peuvent pas voir. Confirmez que c’est intentionnel :</p>`,
+	SRC_UNVERIFIABLE: `<p>Le contenu intégré fonctionne peut-être, mais le serveur a bloqué le vérificateur de liens. Veuillez confirmer qu’il fonctionne comme prévu :</p>`,
+	SRC_REDIRECT: `<p>Le contenu intégré a été redirigé vers une autre adresse. Veuillez mettre à jour le code d’intégration s’il s’agit toujours du contenu que vous souhaitez afficher.</p><p><strong>Redirige vers :</strong> %(redirectsTo)</p>`,
+	SRC_SERVER_ERROR: `<p>Le site du contenu intégré a renvoyé une erreur ou n’a pas répondu. Veuillez confirmer qu’il fonctionne :</p>`,
 	HREF_BAD_HOST: `<p>Le nom du site dans ce lien n’est pas valide. Cherchez une faute de frappe :</p>`,
 	HREF_MALFORMED: `<p>L’adresse contient peut-être un espace ou un caractère non autorisé dans les liens :</p>`,
 	HREF_SCHEME_TYPO: `<p>Le début de ce lien (par exemple « https:// » ou « mailto: ») est mal orthographié ou incomplet ; les navigateurs ne peuvent donc pas l’ouvrir :</p>`,
@@ -311,6 +329,7 @@ export const tips = {
 	HREF_FTP: `<p>Les navigateurs web ne peuvent pas ouvrir les liens « ftp: ». Vérifiez si le fichier est également disponible à une adresse « https:// », ou fournissez aux utilisateurs des instructions pour télécharger un logiciel de transfert de fichiers :</p>`,
 	HREF_APP_LINK: `<p>Ce lien ouvre un autre programme, comme une application d’agenda, de réunion ou de musique, au lieu d’une page web. Confirmez qu’il ouvre la bonne application, et que les visiteurs qui ne disposent pas de cette application ont un autre moyen d’accéder à ce contenu :</p>`,
 	HREF_REDIRECT_APP: `<p>Ce lien redirige les visiteurs vers une application ou une adresse électronique au lieu d’une page web. Confirmez que c’est intentionnel, ou mettez à jour le lien.</p><p><strong>Redirige vers :</strong> %(redirectsTo)</p>`,
+	HREF_UNALIASED: `<p><strong>Lien :</strong> <code>%(LINK)</code></p><p>Utilisez plutôt l’alias d’URL canonique, afin que les moteurs de recherche n’indexent que l’URL significative.</p><p>${why.fix}Ouvrez le lien pour voir vers quelle adresse il redirige, puis utilisez cette adresse.</p>`,
 
 	LINK_NEW_TAB: `<p><strong>Texte du lien :</strong> <i>%(TEXT)</i></p><p>${why.fix}Configurez ce lien pour s’ouvrir dans le même onglet, ou <a href="https://itmaybejj.github.io/linkpurpose/">prévoyez un avertissement aux utilisateurs</a> avant l’ouverture dans un nouvel onglet.</p><div class="why"><p>Les utilisateurs peuvent toujours choisir d’ouvrir un lien dans un nouvel onglet. Forcer l’ouverture peut être déroutant, surtout pour les technologies d’assistance.</p><p>Note : les liens dans les formulaires ouvrent souvent un nouvel onglet pour éviter la perte de données.</p></div>`,
 
@@ -360,6 +379,7 @@ export const tips = {
 	QA_JUSTIFY: `<p>Le texte justifié ajoute des espacements irréguliers entre les mots, ce qui rend la lecture plus difficile pour de nombreuses personnes.</p><p>${why.fix}Utilisez un alignement à gauche.</p>`,
 
 	QA_NESTED_COMPONENTS: `Évitez d’imbriquer des composants interactifs, tels que des accordéons dans d’autres accordéons ou des onglets dans des accordéons. Cela complique la navigation et peut faire manquer du contenu.`,
+	QA_NO_SUBHEADINGS: `<p>Ce texte s’étend sur %(WORDS) mots sans titre. Les longs blocs de texte sont difficiles à parcourir, pour les visiteurs comme pour les moteurs de recherche.</p><p>${why.fix}Ajoutez un intertitre au moins tous les %(MAX) mots, là où le sujet change.</p>${why.headings}`,
 
 	QA_PDF: `<p><strong>Lien :</strong> <i>%(TEXT)</i></p><p>${why.fix}Faites l’une des actions suivantes :</p><ul><li>Liez à une page web plutôt qu’à un PDF,</li><li>Ou fournissez également une version web ou éditable,</li><li>Ou assurez-vous que le PDF est accessible en <a href="https://webaim.org/techniques/acrobat/" target="_blank">vérifiant manuellement qu’il est balisé</a> (titres, ordre de lecture, en-têtes de tableau, textes alternatifs).</li></ul><div class="why"><p>Les utilisateurs mobiles et les technologies d’assistance préfèrent largement les pages web aux PDFs, qui ne se reformatent pas pour mobile et manquent souvent de balisage nécessaire.</p></div>`,
 
