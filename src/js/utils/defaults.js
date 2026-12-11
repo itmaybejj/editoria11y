@@ -168,6 +168,11 @@ export const defaults = {
   // False paints only links inside the check roots. Container ignores
   // (containerIgnore, ignoreElements) apply either way.
   brokenLinksRoots: false,
+  // Whether flagged URLs are also painted where they are the source of
+  // embedded content: the src of an iframe, embed, video, audio, source or
+  // track. A <source> or <track> is painted on its player. Searched where
+  // links are (brokenLinksRoots), with tips that speak of an embed.
+  brokenLinksEmbeds: false,
   // Which link checker manual checks ('access', 'unverifiable', 'redirect',
   // 'serverError')
   // are painted like any other manual check. Statuses removed from this list
