@@ -11,7 +11,7 @@ import {
 import sprite from './sprite.js';
 import { UI } from '../core/ui.js';
 import { State } from '../../sa11y-js/core/state.js';
-import { linkTypes, isLinkResult, isManualLink } from '../utils/result-types.js';
+import { linkTypes, isLinkResult, isSeoResult, isManualLink } from '../utils/result-types.js';
 import { linkMarksAllowed } from '../rulesets/broken-links.js';
 
 export class Ed11yElementTip extends HTMLElement {
@@ -295,16 +295,30 @@ export class Ed11yElementTip extends HTMLElement {
     countNumber.textContent = `${this.issueIndex + 1} / ${UI.jumpList.length}`;
     const countText = this.wrapper.querySelector('.count-text');
     countText.textContent = Lang._('ALERT_TEXT');
-    if (UI.english && UI.splitConfiguration) {
-      const countPrefix = document.createElement('span');
-      countText.insertAdjacentElement('beforebegin', countPrefix);
-      if (this.result.outsideContentRoots) {
-        countPrefix.textContent = Lang._('issueTemplate');
-      } else if (UI.splitConfiguration.devChecks[this.result.test]) {
-        countPrefix.textContent = Lang._('issueDeveloper');
+    // Only dev mode mixes developer and template alerts in with content
+    // alerts, so only then do they need a label.
+    if (isSeoResult(this.result)) {
+      let prefix = '';
+      prefix = Lang._('issueSEO');
+      if (prefix) {
+        const countPrefix = document.createElement('span');
+        countPrefix.textContent = prefix;
+        countText.insertAdjacentElement('beforebegin', countPrefix);
+        countPrefix.insertAdjacentElement('afterend', document.createElement('br'));
       }
-      const br = document.createElement('br');
-      countPrefix.insertAdjacentElement('afterend', br);
+    } else if (UI.splitConfiguration.active && UI.splitConfiguration.showDev) {
+      let prefix = '';
+      if (this.result.outsideContentRoots) {
+        prefix = Lang._('issueTemplate');
+      } else if (UI.splitConfiguration.devChecks.has(this.result.test)) {
+        prefix = Lang._('issueDeveloper');
+      }
+      if (prefix) {
+        const countPrefix = document.createElement('span');
+        countPrefix.textContent = prefix;
+        countText.insertAdjacentElement('beforebegin', countPrefix);
+        countPrefix.insertAdjacentElement('afterend', document.createElement('br'));
+      }
     }
     if (UI.jumpList.length > 1) {
       this.prev = this.wrapper.querySelector('.prev');

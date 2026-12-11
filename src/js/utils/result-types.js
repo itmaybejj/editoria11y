@@ -1,4 +1,6 @@
 import { UI } from '../core/ui.js';
+import { State } from '../../sa11y-js/core/state.js';
+import { defaults } from './defaults.js';
 
 // Result types pushed by external link checkers through the `customTests`
 // handshake (see defaults.js). They ride the normal result
@@ -24,7 +26,8 @@ import { UI } from '../core/ui.js';
 //
 // Colors come from the result's status, not its type: `severity` picks the
 // same alert (error) or warning styling the built-in checks use. The shared
-// `ed11y-link` class only swaps the glyph for an icon; `className` is a
+// `ed11y-link` class (and `ed11y-seo`, for results listed in the seoChecks
+// option) only swaps the glyph for an icon; `className` is a
 // per-type hook for themes and tests and carries no styles of its own.
 export const linkTypes = {
   link: { badge: 'linkBrokenBadge', className: 'ed11y-link-broken', severity: 'error' },
@@ -40,6 +43,30 @@ export const isWarningStyled = (result) =>
   result?.type !== 'error' && linkTypes[result?.type]?.severity !== 'error';
 
 export const isManualLink = (result) => result?.type === 'linkManual';
+
+// SEO checks: the `seoChecks` option compiled to a Set, recompiled when the
+// option is replaced. A value that is not an array of test keys is reported
+// once and the default list is used instead.
+let seoSource = null;
+let seoTests = new Set(defaults.seoChecks);
+
+const seoTestKeys = () => {
+  const list = State.option.seoChecks;
+  if (list !== seoSource) {
+    seoSource = list;
+    if (Array.isArray(list)) {
+      seoTests = new Set(list.filter((key) => typeof key === 'string'));
+    } else {
+      console.warn('Editoria11y: seoChecks must be an array of test keys.', list);
+      seoTests = new Set(defaults.seoChecks);
+    }
+  }
+  return seoTests;
+};
+
+// Whether a result is drawn with the SEO icon (see the seoChecks option).
+export const isSeoResult = (result) =>
+  typeof result?.test === 'string' && seoTestKeys().has(result.test);
 
 // Results a site has asked to keep off the page until the visualizers are
 // open, so a long list of unverifiable links does not bury everything else.

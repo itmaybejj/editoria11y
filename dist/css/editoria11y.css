@@ -953,14 +953,13 @@ button.ed11y-jump:hover .toggle-count {
 					inset 0 0 0 6px var(--ed11y-warning, #fad859);
 }
 
-.ed11y-result-wrapper .toggle.ed11y-link:before {
+:is(.ed11y-result-wrapper .toggle.ed11y-link, .ed11y-result-wrapper .toggle.ed11y-seo):before {
   content: "";
 }
 
-.ed11y-result-wrapper .toggle.ed11y-link svg {
+:is(.ed11y-result-wrapper .toggle.ed11y-link, .ed11y-result-wrapper .toggle.ed11y-seo) svg {
   vertical-align: top;
   width: .9em;
-  margin: .2em 0 0;
 }
 
 :host(ed11y-element-result.ed11y-preload) button {

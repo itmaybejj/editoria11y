@@ -1,6 +1,6 @@
 /*!
 			* Editoria11y accessibility checker
-			* @version 3.0.4-1122
+			* @version 3.0.4-1211
 			* @author John Jameson
 			* @license GPLv2
 			* @copyright © 2026 Princeton University.
@@ -2120,7 +2120,7 @@
       });
     }
   }
-  const version = "3.0.4-1122";
+  const version = "3.0.4-1211";
   const sprite = {
     alts: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M160 80l352 0c9 0 16 7 16 16l0 224c0 8.8-7.2 16-16 16l-21 0L388 179c-4-7-12-11-20-11s-16 4-20 11l-52 80-12-17c-5-6-12-10-19-10s-15 4-19 10L176 336 160 336c-9 0-16-7-16-16l0-224c0-9 7-16 16-16zM96 96l0 224c0 35 29 64 64 64l352 0c35 0 64-29 64-64l0-224c0-35-29-64-64-64L160 32c-35 0-64 29-64 64zM48 120c0-13-11-24-24-24S0 107 0 120L0 344c0 75 61 136 136 136l320 0c13 0 24-11 24-24s-11-24-24-24l-320 0c-49 0-88-39-88-88l0-224zm208 24a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg>',
     close: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M343 151c13-13 13-33 0-46s-33-13-45 0L192 211 87 105c-13-13-33-13-45 0s-13 33 0 45L147 256 41 361c-13 13-13 33 0 45s33 13 45 0L192 301 297 407c13 13 33 13 45 0s13-33 0-45L237 256 343 151z"></path></svg>',
@@ -2134,6 +2134,7 @@
     togglePass: '<svg class="pass-icon" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="-.75 -3.5 10 19"><path fill="currentColor" d="M3.7,11c-.36-.66-.64-1.1-.84-1.4l-.31-.49-.23-.36c-.51-.8-1-1.5-1.6-2 .32-.26.61-.39.88-.39.34,0,.63.12.9.37s.59.71.99,1.4c.45-1.5,1-2.9,1.7-4.2.39-.72.73-1.2,1-1.5s.7-.37,1.2-.37c.27,0,.59.041.98.12-1 .81-1.8,1.8-2.4,2.9s-1.4,3.1-2.3,5.9Z"/></svg>',
     toggleWarnings: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="close-icon" viewBox="0 0 384 512"><path fill="currentColor" d="M343 151c13-13 13-33 0-46s-33-13-45 0L192 211 87 105c-13-13-33-13-45 0s-13 33 0 45L147 256 41 361c-13 13-13 33 0 45s33 13 45 0L192 301 297 407c13 13 33 13 45 0s13-33 0-45L237 256 343 151z"></path></svg>',
     linkBroken: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 50 640 640"><path fill="currentColor" d="M452 160C435 160 419 165 405 173C389 157 371 143 350 133C378 109 414 96 452 96C538 96 608 166 608 253C608 294 592 334 562 363L491 434C462 464 422 480 381 480C294 480 224 410 224 324C224 322 224 321 224 319C225 301 239 287 257 288C275 288 289 303 288 321C288 322 288 323 288 323C288 375 330 416 381 416C405 416 429 406 446 389L517 318C534 300 544 277 544 252C544 201 503 160 452 160zM307 237C305 237 303 235 302 234C289 228 275 224 260 224C235 224 212 234 194 251L123 322C106 340 96 363 96 388C96 439 137 480 189 480C205 480 221 476 235 468C251 484 269 497 290 507C262 531 226 544 189 544C102 544 32 474 32 388C32 346 49 306 78 277L149 206C178 177 218 160 260 160C346 160 416 231 416 317C416 318 416 320 416 321C416 339 401 353 383 352C366 352 352 337 352 319C352 319 352 318 352 317C352 283 334 254 307 238z"/></svg>',
+    seo: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 512 512"><path fill="currentColor" d="M192 64c0-17.7 14.3-32 32-32l64 0c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32l-8 0 0 64 120 0c39.8 0 72 32.2 72 72l0 56 8 0c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32l-64 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l8 0 0-56c0-13.3-10.7-24-24-24l-120 0 0 80 8 0c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32l-64 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l8 0 0-80-120 0c-13.3 0-24 10.7-24 24l0 56 8 0c17.7 0 32 14.3 32 32l0 64c0 17.7-14.3 32-32 32l-64 0c-17.7 0-32-14.3-32-32l0-64c0-17.7 14.3-32 32-32l8 0 0-56c0-39.8 32.2-72 72-72l120 0 0-64-8 0c-17.7 0-32-14.3-32-32l0-64z"/></svg>',
     linkHidden: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 50 640 640"><path fill="currentColor" d="M73 39C64 30 48 30 39 39C30 49 30 64 39 73L567 601C576 611 592 611 601 601C610 592 610 577 601 567L479 445C483 442 487 438 491 434L562 363C591 334 608 294 608 253C608 166 538 96 451 96C414 96 378 109 350 133C370 143 389 157 405 173C419 165 435 160 451 160C503 160 544 202 544 253C544 277 534 301 517 318L446 389C442 393 438 397 433 400L386 352C402 351 415 338 416 321C416 320 416 318 416 317C416 231 346 160 259 160C240 160 221 164 204 170L73 39zM258 224C259 224 259 224 260 224C275 224 289 228 302 234C304 235 305 237 307 237C334 254 352 283 352 317C352 317 352 318 352 318L258 224zM378 480L224 326C225 410 294 479 378 480zM172 274L126 228L78 277C49 306 32 346 32 387C32 474 102 544 189 544C226 544 262 531 290 507C270 497 251 483 235 467C221 475 205 480 189 480C137 480 96 438 96 387C96 363 106 339 123 322L172 273z"/></svg>',
     visualize: '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="10" viewBox="0 10 512 512"><path fill="Currentcolor" d="M152 38c10 9 11 24 2 34l-72 80c-4 5-11 8-17 8s-13-2-18-7L7 113C-2 104-2 88 7 79s25-9 34 0l22 22 55-61c9-10 24-11 34-2zm0 160c10 9 11 24 2 34l-72 80c-4 5-11 8-17 8s-13-2-18-7L7 273c-9-9-9-25 0-34s25-9 35 0l22 22 55-61c9-10 24-11 34-2zM224 96c0-18 14-32 32-32l224 0c18 0 32 14 32 32s-14 32-32 32l-224 0c-18 0-32-14-32-32zm0 160c0-18 14-32 32-32l224 0c18 0 32 14 32 32s-14 32-32 32l-224 0c-18 0-32-14-32-32zM160 416c0-18 14-32 32-32l288 0c18 0 32 14 32 32s-14 32-32 32l-288 0c-18 0-32-14-32-32zM48 368a48 48 0 1 1 0 96 48 48 0 1 1 0-96z"/></svg>'
   };
@@ -2427,7 +2428,7 @@ ${this.error.stack}
       active: false,
       showDev: false,
       contentOptions: {},
-      devChecks: [],
+      devChecks: /* @__PURE__ */ new Set(),
       devOptions: {},
       devResults: []
     },
@@ -3589,10 +3590,10 @@ ${this.error.stack}
       const warningTest = link ? "LINK_ALT_MAYBE_BAD_WARNING" : "ALT_MAYBE_BAD_WARNING";
       if (State.option.checks[warningTest]) {
         const words = altText.trim().split(/\s+/);
-        const wordCount = words.length;
+        const wordCount2 = words.length;
         const totalDelimiterCount = (altText.match(/[_-]/g) || []).length;
         const isNumberString = /^(?:\s*\d){5,}\s*$/.test(altText);
-        const isPureFilename = totalDelimiterCount >= 4 && wordCount <= 2;
+        const isPureFilename = totalDelimiterCount >= 4 && wordCount2 <= 2;
         const containsSlug = words.some((word) => (word.match(/[_-]/g) || []).length >= 4);
         const hasTooMuchNoise = isNumberString || isPureFilename || containsSlug;
         if (hasTooMuchNoise) {
@@ -6024,6 +6025,585 @@ ${this.error.stack}
       });
     });
   }
+  const defaults = {
+    // Default options.
+    // Sa11y properties =======================
+    // Target area to check
+    checkRoot: false,
+    // Editoria11y uses "checkRoots" below.
+    fixedRoots: false,
+    // Array of root elements to check, e.g. [editableEl].
+    framePositioners: false,
+    // Parallel array of wrapper elements outside each
+    // iframe; framePositioners[i] offsets annotations for fixedRoots[i]. Use
+    // false (or omit) when roots are in the main document.
+    alertAttachTo: false,
+    // Positioned element (or a selector for one) to
+    // append alert buttons and highlights to, instead of panelAttachTo. They
+    // are positioned relative to it, so they scroll and clip with it. Tips
+    // still attach to panelAttachTo. If it leaves the page, alerts fall back to
+    // panelAttachTo; pass a replacement to Ed11y.setAlertAttachTo().
+    // Exclusions
+    containerIgnore: "",
+    contrastIgnore: ".sr-only",
+    outlineIgnore: "",
+    headerIgnore: "",
+    headerIgnoreSpan: "ed11y-element-heading-label, .ed11y-wrapper",
+    headerIgnoreStrings: "",
+    imageIgnore: 'img[aria-hidden="true"], [aria-hidden="true"] img, img[role="presentation"], a[href][aria-label] img, button[aria-label] img, a[href][aria-labelledby] img, button[aria-labelledby] img',
+    ignoreByTest: {},
+    linkIgnore: '[aria-hidden="true"][tabindex="-1"]',
+    linkIgnoreSpan: ".ed11y-element",
+    linkIgnoreStrings: [],
+    // @todo cms/documentation this changed to array
+    ignoreContentOutsideRoots: false,
+    // @todo cms/documentation was headingsOnlyFromCheckRoots
+    // Control panel settings
+    // aboutContent: '', // @todo implement?
+    panelPosition: "right",
+    // @todo use?
+    // showMovePanelToggle: true, // @todo implement?
+    // checkAllHideToggles: false, // @todo implement?
+    developerChecksOnByDefault: false,
+    // @todo cms use?
+    // Page outline
+    showHinPageOutline: false,
+    showTitleInPageOutline: false,
+    // Image outline
+    showImageOutline: true,
+    editImageURLofCMS: "",
+    relativePathImageSRC: "",
+    relativePathImageID: "",
+    ignoreEditImageURL: [],
+    ignoreEditImageClass: [],
+    // Other features
+    delayCheck: 0,
+    delayCustomCheck: 500,
+    detectSPArouting: false,
+    doNotRun: "",
+    headless: false,
+    selectorPath: false,
+    shadowComponents: "",
+    autoDetectShadowComponents: false,
+    // Annotations
+    showGoodImageButton: true,
+    showGoodLinkButton: true,
+    dismissAnnotations: true,
+    dismissAll: true,
+    ignoreHiddenOverflow: "",
+    // Not yet implemented.
+    insertAnnotationBefore: "",
+    // Readability
+    readabilityPlugin: false,
+    readabilityRoot: "main",
+    readabilityIgnore: "",
+    // Contrast
+    contrastPlugin: false,
+    contrastAlgorithm: "AA",
+    // Other plugins
+    // Wait for external JS to insert results. Each external test listens for
+    // `ed11yRunCustomTests`, pushes objects shaped like
+    // { test, element, type, content, dismiss } onto Ed11y.State.results, then
+    // dispatches `ed11yResume`. Echo the run ID to have late answers ignored:
+    //   document.addEventListener('ed11yRunCustomTests', (e) => {
+    //     const runId = e.detail.runId;
+    //     // ...push results, then:
+    //     document.dispatchEvent(new CustomEvent('ed11yResume', { detail: { runId } }));
+    //   });
+    // An answer whose runId is not the current run's is ignored; an answer
+    // without one is counted for the current run. Tests that miss the 1000ms
+    // deadline are dropped. Besides 'error' and 'warning', external tests
+    // may push `type: 'link'` (broken link) or `type: 'linkManual'`
+    // (unverifiable link); see utils/result-types.js, or hand link checker
+    // results over through `brokenLinks` below instead. Any extra `data`
+    // object on the result is echoed back in `ed11yResults` and
+    // `ed11yDismissalUpdate`.
+    customTests: 0,
+    customRules: [],
+    // Rulebuilder. Provide an array of objects:
+    /**
+     * [
+     *  {
+     *  // Required:
+     *  testKey        Machine name:    'myTest'
+     *  testName       Tip title:       'My Test'
+     *  tipContent     Tip HTML:        '<p>Hello.</p>'
+     *  elementSet     State.Found set: 'Links'
+     *
+     *  // Optional:
+     *  filterSelector CSS selector: '.bad:not(.ok)'
+     *  includeText    Alert if string in text: ['annual report', 'form']
+     *  caseSensitive  true/false (default)
+     *  excludeText    Don't alert if string in text: ['print']
+     *  dismissKey     'text', 'attributes' or 'html' (default)
+     *  type           'warning' or 'error' (default)
+     *  }
+     *  {
+     *   (another rule)
+     *  }
+     * ]
+     */
+    // Link checker results. List links to flag. Setting any enables
+    // the Broken Links panel in the visualizer.
+    // Editor actions emit an `ed11yDismissalUpdate` event with
+    // a `hash`, `href` and `status` in `dismissData`. See
+    // rulesets/broken-links.js for the status table. Provide:
+    /**
+     * {
+     *  href         Required. The URL as the checker stored it.
+     *  status       Required. The problem: 'broken' | 'unpublished' |
+     *               'access' | 'unverifiable' | 'redirect' | 'serverError' |
+     *               'markedBroken'
+     *  reason       The checker's machine reason, e.g. 'invalid_email'. A
+     *               reason listed under the status in LINK_REASONS gets its
+     *               own title and tip; any other falls back to the status.
+     *  dismissed    The verdict, if any: 'ok' (an editor marked the link OK
+     *               site-wide) or 'hide' (this editor ignored the alert).
+     *  checkerStatus  With status 'markedBroken': the checker's own finding,
+     *               painted once the mark is lifted (Mark OK, or Restore by
+     *               an editor who may mark links). Any status but
+     *               'markedBroken', or 'unflagged' when the checker alone
+     *               would not flag the link. Without it, a lifted mark stays
+     *               painted until the page reloads.
+     *  redirectsTo  Where a 'redirect' link now lands.
+     *  hash         Opaque id echoed back in events. Defaults to the href.
+     * }
+     */
+    brokenLinks: [],
+    // Hosts whose links the checker stores as root-relative paths. The page's
+    // own host always counts.
+    brokenLinksInternalHosts: [],
+    // Path prefixes the checker strips from internal links before storing
+    // them, e.g. a subdirectory base path or a language prefix: ['/en'].
+    brokenLinksPathPrefixes: [],
+    // Query parameters that identify an internal link when the checker stores
+    // only some of them; an anchor is matched without the others, e.g. an image
+    // token: ['page']. Null keeps every parameter. External links are untouched.
+    brokenLinksPreserveParams: null,
+    // Query parameters the checker always drops from internal links, even with
+    // no preserve list, e.g. those a report adds to its links: ['ed1ref'].
+    brokenLinksStripParams: [],
+    // Where to look for the flagged links: a CSS selector for the containers
+    // the checker harvested, e.g. 'body' when it read menus and footers too.
+    // False paints only links inside the check roots. Container ignores
+    // (containerIgnore, ignoreElements) apply either way.
+    brokenLinksRoots: false,
+    // Whether flagged URLs are also painted where they are the source of
+    // embedded content: the src of an iframe, embed, video, audio, source or
+    // track. A <source> or <track> is painted on its player. Searched where
+    // links are (brokenLinksRoots), with tips that speak of an embed.
+    brokenLinksEmbeds: false,
+    // Which link checker manual checks ('access', 'unverifiable', 'redirect',
+    // 'serverError')
+    // are painted like any other manual check. Statuses removed from this list
+    // hide until the visualizer panel opens. A site with many links the checker
+    // cannot verify is overwhelming; this convert checking to a manual task:
+    //   brokenLinksShowChecks: ['redirect'],  // unverifiable and access hide
+    //   brokenLinksShowChecks: [],            // every manual check hides
+    brokenLinksShowChecks: ["access", "unverifiable", "redirect", "serverError"],
+    // Whether editors may Mark OK and Mark broken on flagged links. Null
+    // follows allowOK.
+    allowLinkMarks: null,
+    linksAdvancedPlugin: true,
+    formLabelsPlugin: true,
+    embeddedContentPlugin: true,
+    developerPlugin: false,
+    // @todo CMS enable following
+    externalDeveloperChecks: false,
+    colourFilterPlugin: false,
+    exportResultsPlugin: false,
+    // Options for accName computation: Ignore ARIA on these elements.
+    ignoreAriaOnElements: false,
+    // e.g. 'h1,h2,h3,h4,h5,h6'
+    ignoreTextInElements: false,
+    // e.g. '.inner-node-hidden-in-CSS'
+    // Shared properties for some checks
+    susAltStopWords: "",
+    linkStopWords: "",
+    extraPlaceholderStopWords: "",
+    imageWithinLightbox: "",
+    initialHeadingLevel: [],
+    // @todo document change?
+    // Sets previous heading level for contentEditable fields.
+    // With 'ignore' set, first heading level is ignored in editable zones.
+    // This is ideal for systems with separate backend editing pages.
+    // Set to 'inherit' for fields edited in a frontend context.
+    /*
+    [
+      {
+        selector: '.example-inherit',
+        previousHeading: 'inherit',
+      },
+      {
+        selector: '.example-l3',
+        previousHeading: 3,
+      },
+    ],*/
+    // Editoria11y Only ==============================
+    // checkRoots: false, // todo document change
+    // ignoreElements: '', // todo document change
+    // Test keys drawn with the SEO icon instead of the warning/error glyph.
+    // Replaces, rather than extends, this list: include the defaults to keep
+    // them. Dismissed results keep the usual dismissed glyph.
+    seoChecks: ["HREF_UNALIASED"],
+    splitConfiguration: false,
+    /*
+        // List checks and config for reporting results not shown to editors.
+        // If split configuration is set, the check and option keys must be present.
+        syncOnlyConfiguration {
+          checks: [], // Test keys defined below to not be display on page.
+    
+          options: {
+            checkRoot: false,
+            containerIgnore: '',
+            contrastIgnore: '.sr-only',
+            outlineIgnore: '',
+            headerIgnore: '',
+            imageIgnore: '',
+            linkIgnore: '[aria-hidden][tabindex="-1"]',
+          },
+        }
+        */
+    // Set alertModes:
+    alertMode: "userPreference",
+    // 'headless': do not draw run
+    // 'userPreference: respect user preference.
+    // 'polite': open for new issues.
+    // 'assertive': open for any issues.
+    // 'active': always open.
+    // CMS integrations can switch between polite & headless at runtime.
+    inlineAlerts: true,
+    watchForChanges: "checkRoots",
+    // 'document', false, 'checkRoots';
+    // This covers CKEditor, TinyMCE and Gutenberg. Being less specific may help performance.
+    editableContent: '[contenteditable="true"]:not(.gutenberg__editor [contenteditable]), .gutenberg__editor .run-run-skeleton__content',
+    // Dismissed alerts
+    currentPage: window.location.pathname,
+    allowHide: true,
+    // Enables end-user ignore button
+    allowOK: true,
+    // Enables end-user mark OK button
+    syncedDismissals: false,
+    // Provide empty or populated object {} to enable sync functions
+    pepper: window.location.hostname,
+    // Provide a string to seed hashes.
+    reportsURL: false,
+    // Provides a link to site-wide reports
+    showDismissed: false,
+    // start panel with dismissed items visible; used when coming directly from a dashboard
+    // Hide all alerts if these elements are absent, e.g., ".edit-button"
+    // Used to not heckle editors on pages they cannot fix; they can still click a "show hidden" button to check manually.
+    ignoreAllIfAbsent: false,
+    ignoreAllIfPresent: false,
+    // @todo CMS test.
+    // Disable checker altogether if these elements are present or absent, e.g., ".live-editing-toolbar, .frontpage" or ".editable-content"
+    preventCheckingIfPresent: false,
+    preventCheckingIfAbsent: false,
+    // Disable the "is this element visible" check on themes that have 0-height elements.
+    checkVisible: true,
+    // Selector list for elements where the tip opening JS should wait for your theme to modify the DOM or CSS before opening the tip.
+    hiddenHandlers: "",
+    panelOffsetX: "min(25px, 2vw)",
+    panelOffsetY: "min(25px, 2vh)",
+    panelNoCover: "",
+    // select other buttons to avoid.
+    panelAttachTo: document.body,
+    // Selector list for elements that hide overflow, truncating buttons.
+    constrainButtons: false,
+    // Interface
+    theme: "sleekTheme",
+    sleekTheme: {
+      bg: "#eff2ff",
+      bgHighlight: "#7b1919",
+      bgOutlines: "#276499",
+      code: "#b2cbff",
+      text: "#20160c",
+      primary: "#276499",
+      primaryText: "#eff2ff",
+      button: "transparent",
+      // deprecate?
+      panelBar: "#1e517c",
+      panelBarText: "#fffdf7",
+      panelBarShadow: "0 0 0 1px #276499",
+      activeTab: "#276499",
+      activeTabText: "#fffffe",
+      focusRing: "#007aff",
+      outlineWidth: "1px",
+      borderRadius: "3px",
+      ok: "#1f5381",
+      warning: "rgb(250, 216, 89)",
+      warningText: "#20160c",
+      alert: "rgb(184, 5, 25)",
+      alertText: "#f4f7ff"
+    },
+    darkTheme: {
+      bg: "#0a2051",
+      bgHighlight: "#7b1919",
+      bgOutlines: "#f4f7ff",
+      code: "#cbd8f3",
+      text: "#f4f7ff",
+      primary: "#cbd8f3",
+      // '#3052a0',
+      primaryText: "#00081d",
+      // '#f4f7ff',
+      button: "transparent",
+      panelBar: "#3052a0",
+      panelBarText: "#f4f7ff",
+      panelBarShadow: "inset 0 0 1px, 0 0 0 1px #0a2051",
+      activeTab: "#0a2051",
+      activeTabText: "#fffffe",
+      focusRing: "cyan",
+      outlineWidth: "2px",
+      borderRadius: "3px",
+      ok: "#0a307a",
+      warning: "rgb(250, 216, 89)",
+      warningText: "#20160c",
+      alert: "rgb(184, 5, 25)",
+      alertText: "#f4f7ff"
+    },
+    lightTheme: {
+      bg: "#fffffe",
+      bgHighlight: "#7b1919",
+      bgOutlines: "#0a307a",
+      code: "#b2cbff",
+      text: "#20160c",
+      primary: "#0a307a",
+      primaryText: "#fffdf7",
+      panelBar: "#0a307a",
+      panelBarText: "#f4f7ff",
+      panelBarShadow: "0 0 0 1px #0a307a",
+      button: "transparent",
+      activeTab: "#b9c0cf",
+      activeTabText: "#20160c",
+      focusRing: "#007aff",
+      outlineWidth: "0px",
+      borderRadius: "3px",
+      ok: "#0a307a",
+      warning: "rgb(250, 216, 89)",
+      warningText: "#20160c",
+      alert: "rgb(184, 5, 25)",
+      alertText: "#f4f7ff"
+    },
+    // Base z-index for buttons.
+    // 1299 maximizes TinyMCE compatibility.
+    buttonZIndex: 1299,
+    // CSS overrides and additions.
+    baseFontSize: "clamp(14px, 1.6vw, 16px)",
+    baseFontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
+    linksUrls: false,
+    // get from language pack
+    linksMeaningless: false,
+    // get from language pack
+    // CMS text shown in place of an empty alt (e.g. WP's "This image has an
+    // empty alt attribute; its file name is %s"). String entries match the start
+    // of the alt; RegExp entries are used as authored, for templates whose
+    // variable part can come first. Bidi control characters are ignored.
+    altPlaceholder: [],
+    editLinks: false,
+    // Add links to edit content in tooltips.
+    userPrefersShut: store.getItem("editoria11yShow") === "0",
+    // Sa11y checks ==================
+    checks: {
+      // Sa11y: Heading checks
+      HEADING_SKIPPED_LEVEL: {
+        type: "warning"
+      },
+      HEADING_EMPTY_WITH_IMAGE: true,
+      HEADING_EMPTY: true,
+      HEADING_FIRST: {
+        type: "warning"
+      },
+      // @todo CMS
+      HEADING_LONG: {
+        maxLength: 170
+      },
+      HEADING_MISSING_ONE: false,
+      HEADING_UNPRONOUNCEABLE: true,
+      // @todo
+      // Sa11y: Image checks
+      MISSING_ALT_LINK: true,
+      MISSING_ALT_LINK_HAS_TEXT: true,
+      MISSING_ALT: true,
+      IMAGE_DECORATIVE_CAROUSEL: false,
+      // Todo consider.
+      LINK_IMAGE_NO_ALT_TEXT: {
+        type: "error"
+      },
+      LINK_IMAGE_TEXT: false,
+      // Not interested.
+      IMAGE_FIGURE_DECORATIVE: {
+        type: "warning"
+      },
+      // New
+      IMAGE_DECORATIVE: {
+        type: "warning"
+      },
+      LINK_ALT_FILE_EXT: true,
+      ALT_FILE_EXT: true,
+      LINK_PLACEHOLDER_ALT: true,
+      ALT_PLACEHOLDER: true,
+      LINK_SUS_ALT: true,
+      SUS_ALT: true,
+      LINK_IMAGE_LONG_ALT: {
+        maxLength: 160
+      },
+      IMAGE_ALT_TOO_LONG: {
+        maxLength: 160
+      },
+      LINK_IMAGE_ALT: false,
+      // Not interested.
+      LINK_IMAGE_ALT_AND_TEXT: true,
+      IMAGE_FIGURE_DUPLICATE_ALT: true,
+      IMAGE_PASS: false,
+      // Could be used to visualize alt content.
+      ALT_UNPRONOUNCEABLE: true,
+      LINK_ALT_UNPRONOUNCEABLE: true,
+      ALT_MAYBE_BAD: {
+        minLength: 15
+      },
+      LINK_ALT_MAYBE_BAD: {
+        minLength: 15
+      },
+      ALT_MAYBE_BAD_WARNING: true,
+      LINK_ALT_MAYBE_BAD_WARNING: true,
+      SVG_NO_ACCESSIBLE_NAME: true,
+      // Sa11y: Link checks
+      DUPLICATE_TITLE: false,
+      // Todo pro.
+      LINK_EMPTY_LABELLEDBY: false,
+      // Todo pro.
+      LINK_EMPTY_NO_LABEL: true,
+      LINK_STOPWORD: {
+        type: "warning"
+      },
+      LINK_STOPWORD_ARIA: false,
+      // Todo pro.
+      LINK_SYMBOLS: true,
+      LINK_CLICK_HERE: false,
+      LINK_DOI: true,
+      // Todo consider.
+      LINK_URL: {
+        maxLength: 20
+      },
+      LINK_LABEL: {
+        dismissAll: true
+      },
+      LINK_EMPTY: true,
+      LINK_IDENTICAL_NAME: false,
+      // Todo pro.
+      LINK_NEW_TAB: true,
+      LINK_FILE_EXT: true,
+      LINK_UNPRONOUNCEABLE: true,
+      LINK_MAYBE_BUTTON: true,
+      // Form label checks module not yet enabled.
+      // Todo pro.
+      LABELS_MISSING_IMAGE_INPUT: false,
+      LABELS_INPUT_RESET: false,
+      LABELS_MISSING_LABEL: false,
+      LABELS_ARIA_LABEL_INPUT: false,
+      LABELS_NO_FOR_ATTRIBUTE: false,
+      LABELS_PLACEHOLDER: false,
+      ARIA_INPUT_FIELD_NAME: false,
+      // Embedded content checks
+      EMBED_AUDIO: {
+        sources: ""
+      },
+      EMBED_VIDEO: {
+        sources: "youtube-nocookie.com"
+      },
+      EMBED_DATA_VIZ: {
+        sources: ""
+      },
+      EMBED_UNFOCUSABLE: true,
+      EMBED_GENERAL: true,
+      EMBED_MISSING_TITLE: true,
+      // Quality assurance checks
+      QA_BAD_LINK: {
+        sources: ""
+      },
+      // useless without sources.
+      // Editoria11y checks in rulesets/custom-ruleset.js. Both are opt-in.
+      // true, or { maxWords: 300 }: words allowed between headings.
+      QA_NO_SUBHEADINGS: false,
+      // { patterns: ['^/node/\\d+/?(?:\\?|$)'] }: regular expressions tested
+      // against the path and query string of links to the page's own host.
+      // Useless without patterns.
+      HREF_UNALIASED: false,
+      QA_STRONG_ITALICS: true,
+      QA_IN_PAGE_LINK: true,
+      QA_DOCUMENT: false,
+      // Todo CMS consider.
+      QA_PDF: {
+        sources: "a[href$='.pdf'], a[href*='.pdf?'], a[href*='/pdf/']",
+        dismissAll: true
+      },
+      QA_BLOCKQUOTE: true,
+      QA_FAKE_HEADING: true,
+      QA_FAKE_LIST: true,
+      QA_UPPERCASE: true,
+      QA_UNDERLINE: true,
+      QA_SUBSCRIPT: true,
+      QA_NESTED_COMPONENTS: false,
+      // Todo pro.
+      QA_JUSTIFY: true,
+      // Todo pro.
+      QA_SMALL_TEXT: false,
+      // Todo pro.
+      SUMMARY_EMPTY: true,
+      TABLES_MISSING_HEADINGS: true,
+      TABLES_SEMANTIC_HEADING: true,
+      TABLES_EMPTY_HEADING: true,
+      TABLES_INVALID_HEADERS_REF: true,
+      TABLES_SINGLE_COLUMN: true,
+      TABLES_SINGLE_CELL: true,
+      // Sa11y: Meta checks
+      META_LANG: false,
+      // Todo pro.
+      META_SCALABLE: false,
+      // Not interested.
+      META_MAX: false,
+      // Not interested.
+      META_REFRESH: false,
+      // Todo pro.
+      META_LANG_VALID: false,
+      META_LANG_SUGGEST: false,
+      META_TITLE_UNDESCRIPTIVE: false,
+      PAGE_LANG_CONFIDENCE: false,
+      // Sa11y: Language checks
+      LANG_OF_PARTS: true,
+      LANG_MISMATCH: true,
+      LANG_OF_PARTS_ALT: true,
+      // Sa11y: Developer checks
+      DUPLICATE_ID: false,
+      META_TITLE: false,
+      UNCONTAINED_LI: false,
+      TABINDEX_ATTR: false,
+      HIDDEN_FOCUSABLE: false,
+      LABEL_IN_NAME: false,
+      BTN_EMPTY: false,
+      BTN_EMPTY_LABELLEDBY: false,
+      BTN_ROLE_IN_NAME: false,
+      BTN_UNPRONOUNCEABLE: true,
+      // @todo
+      EMBED_VIDEO_AUTOPLAY: true,
+      // Sa11y: Contrast checks
+      // Todo pro.
+      CONTRAST_WARNING: false,
+      // dismissAll
+      CONTRAST_INPUT: false,
+      CONTRAST_ERROR: false,
+      CONTRAST_PLACEHOLDER: false,
+      CONTRAST_PLACEHOLDER_UNSUPPORTED: false,
+      // Show error on unsupported color spaces.
+      CONTRAST_ERROR_GRAPHIC: false,
+      CONTRAST_WARNING_GRAPHIC: false,
+      // Don't enable.
+      CONTRAST_UNSUPPORTED: false
+      // Show error on unsupported color spaces.
+      // @todo remove from CMS and deprecate.
+      // EMBED_CUSTOM: { sources: '#embed', },
+    }
+  };
   const linkTypes = {
     link: { badge: "linkBrokenBadge", className: "ed11y-link-broken", severity: "error" },
     linkManual: { badge: "linkManualBadge", className: "ed11y-link-manual", severity: "warning" }
@@ -6031,6 +6611,22 @@ ${this.error.stack}
   const isLinkResult = (result) => typeof result?.type === "string" && Object.hasOwn(linkTypes, result.type);
   const isWarningStyled = (result) => result?.type !== "error" && linkTypes[result?.type]?.severity !== "error";
   const isManualLink = (result) => result?.type === "linkManual";
+  let seoSource = null;
+  let seoTests = new Set(defaults.seoChecks);
+  const seoTestKeys = () => {
+    const list = State.option.seoChecks;
+    if (list !== seoSource) {
+      seoSource = list;
+      if (Array.isArray(list)) {
+        seoTests = new Set(list.filter((key) => typeof key === "string"));
+      } else {
+        console.warn("Editoria11y: seoChecks must be an array of test keys.", list);
+        seoTests = new Set(defaults.seoChecks);
+      }
+    }
+    return seoTests;
+  };
+  const isSeoResult = (result) => typeof result?.test === "string" && seoTestKeys().has(result.test);
   const isVisualizerOnly = (result) => result?.visualizerOnly === true;
   const isHiddenByDefault = (result) => !!result?.dismissalStatus || isVisualizerOnly(result);
   const shouldDraw = (result) => !isHiddenByDefault(result) || UI.showDismissed || isVisualizerOnly(result) && !result.dismissalStatus && UI.visualizing;
@@ -6354,12 +6950,12 @@ ${this.error.stack}
         return pageText.split(splitter).filter(Boolean);
       };
       const wordsArr = lixWords();
-      const wordCount = wordsArr.length;
+      const wordCount2 = wordsArr.length;
       const longWordsCount = wordsArr.filter((w) => w.length > 6).length;
       const sentenceCount = splitSentences().length || 1;
-      const score = Math.round(wordCount / sentenceCount + longWordsCount * 100 / wordCount);
-      const avgWordsPerSentence = Number((wordCount / sentenceCount).toFixed(1));
-      const complexWords = Math.round(100 * (longWordsCount / wordCount));
+      const score = Math.round(wordCount2 / sentenceCount + longWordsCount * 100 / wordCount2);
+      const avgWordsPerSentence = Number((wordCount2 / sentenceCount).toFixed(1));
+      const complexWords = Math.round(100 * (longWordsCount / wordCount2));
       let difficultyToken;
       if (score <= 40) {
         difficultyToken = "GOOD";
@@ -6375,7 +6971,7 @@ ${this.error.stack}
         averageWordsPerSentence: avgWordsPerSentence,
         complexWords,
         difficultyToken,
-        wordCount,
+        wordCount: wordCount2,
         charCount: pageText.length
       };
     }
@@ -6394,12 +6990,12 @@ ${this.error.stack}
     }
     if (State.option.headless) return;
     if (computed && result.wordCount > 30) {
-      const { score, difficultyLevel, averageWordsPerSentence, complexWords, wordCount } = result;
+      const { score, difficultyLevel, averageWordsPerSentence, complexWords, wordCount: wordCount2 } = result;
       Constants.Panel.readabilityInfo.innerHTML = `${Math.ceil(score)} <span class="readability-score">${difficultyLevel}</span>`;
       const details = [
         [Lang._("AVG_SENTENCE"), Math.ceil(averageWordsPerSentence)],
         [Lang._("COMPLEX_WORDS"), `${complexWords}%`],
-        [Lang._("TOTAL_WORDS"), wordCount]
+        [Lang._("TOTAL_WORDS"), wordCount2]
       ].map(([label, value]) => `<li><strong>${label}</strong> ${value}</li>`).join("");
       Constants.Panel.readabilityDetails.innerHTML = details;
     } else {
@@ -6521,6 +7117,16 @@ ${this.error.stack}
     redirect: { test: "HREF_REDIRECT", type: "linkManual", label: "linkStatusRedirect" },
     serverError: { test: "HREF_SERVER_ERROR", type: "linkManual", label: "linkStatusServerError" }
   };
+  const EMBED_TESTS = {
+    broken: "SRC_BROKEN",
+    unpublished: "SRC_UNPUBLISHED",
+    markedBroken: "SRC_MARKED_BROKEN",
+    access: "SRC_ACCESS",
+    unverifiable: "SRC_UNVERIFIABLE",
+    redirect: "SRC_REDIRECT",
+    serverError: "SRC_SERVER_ERROR"
+  };
+  const EMBED_SOURCES = "iframe[src], embed[src], video[src], audio[src], source[src], track[src]";
   const LINK_REASONS = {
     broken: {
       invalid_host: { test: "HREF_BAD_HOST", label: "linkReasonBadHost" },
@@ -6622,6 +7228,12 @@ ${this.error.stack}
       console.warn("Editoria11y: brokenLinksRoots must be a CSS selector string.");
       State.option.brokenLinksRoots = false;
     }
+    if (typeof State.option.brokenLinksEmbeds !== "boolean") {
+      if (State.option.brokenLinksEmbeds !== void 0) {
+        console.warn("Editoria11y: brokenLinksEmbeds must be true or false.");
+      }
+      State.option.brokenLinksEmbeds = false;
+    }
     if (!Array.isArray(State.option.brokenLinksShowChecks)) {
       console.warn("Editoria11y: brokenLinksShowChecks must be an array of statuses.");
       State.option.brokenLinksShowChecks = [...MANUAL_LINK_STATUSES];
@@ -6678,38 +7290,70 @@ ${this.error.stack}
       return Elements.Found.Links;
     }
   };
+  const embedSources = () => {
+    if (State.option.brokenLinksEmbeds !== true) {
+      return [];
+    }
+    const roots = State.option.brokenLinksRoots;
+    const where = typeof roots === "string" && roots.trim() ? roots : "root";
+    try {
+      return find(EMBED_SOURCES, where, Constants.Exclusions.Sa11yElements);
+    } catch (error) {
+      console.warn(`Editoria11y: could not search brokenLinksRoots "${roots}".`, error);
+      return find(EMBED_SOURCES, "root", Constants.Exclusions.Sa11yElements);
+    }
+  };
+  const embedTarget = (source) => source.matches("source, track") ? source.closest("video, audio") : source;
+  const paintEntry = (element, entry, embed) => {
+    const status = describeEntry(entry);
+    const test = embed ? EMBED_TESTS[entry.status] : status.test;
+    const hash = entry.hash ?? entry.href;
+    const data = { hash, href: entry.href, status: entry.status, redirectsTo: entry.redirectsTo };
+    if (embed) {
+      data.kind = "embed";
+    }
+    const result = {
+      test,
+      element,
+      type: status.type,
+      content: buildContent(entry, test),
+      dismiss: prepareDismissal(`link${hash}`),
+      data,
+      brokenLink: entry
+    };
+    if (entry.dismissed) {
+      result.dismissalStatus = entry.dismissed;
+    }
+    if (status.type === "linkManual" && !showsLinkCheck(entry.status)) {
+      result.visualizerOnly = true;
+    }
+    State.results.push(result);
+  };
   function checkBrokenLinks() {
     if (!State.option.brokenLinks?.length) {
       return;
     }
     const normalizer = matchNormalizer();
     const byHref = indexEntries(normalizer);
+    const entryFor = (resolved, written) => {
+      const entry = byHref.get(normalizer.identity(resolved)) ?? byHref.get(written);
+      return entry && entry.status !== UNFLAGGED ? entry : null;
+    };
     for (const anchor of linkAnchors()) {
       if (!anchor.matches("a[href]")) {
         continue;
       }
-      const entry = byHref.get(normalizer.identity(anchor.href)) ?? byHref.get(anchor.getAttribute("href"));
-      if (!entry || entry.status === UNFLAGGED) {
-        continue;
+      const entry = entryFor(anchor.href, anchor.getAttribute("href"));
+      if (entry) {
+        paintEntry(anchor, entry, false);
       }
-      const status = describeEntry(entry);
-      const hash = entry.hash ?? entry.href;
-      const result = {
-        test: status.test,
-        element: anchor,
-        type: status.type,
-        content: buildContent(entry, status.test),
-        dismiss: prepareDismissal(`link${hash}`),
-        data: { hash, href: entry.href, status: entry.status, redirectsTo: entry.redirectsTo },
-        brokenLink: entry
-      };
-      if (entry.dismissed) {
-        result.dismissalStatus = entry.dismissed;
+    }
+    for (const source of embedSources()) {
+      const element = embedTarget(source);
+      const entry = element && entryFor(source.src, source.getAttribute("src"));
+      if (entry) {
+        paintEntry(element, entry, true);
       }
-      if (status.type === "linkManual" && !showsLinkCheck(entry.status)) {
-        result.visualizerOnly = true;
-      }
-      State.results.push(result);
     }
   }
   const liftBrokenMark = (entry) => {
@@ -6750,20 +7394,23 @@ ${this.error.stack}
     }
   }
   const linkTypeClasses = Object.values(linkTypes).map((type) => type.className);
+  const iconClasses = ["ed11y-link", "ed11y-seo", ...linkTypeClasses];
   const decorateToggle = (toggle, result, dismissed) => {
-    const wasLink = toggle.classList.contains("ed11y-link");
-    toggle.classList.remove("ed11y-link", ...linkTypeClasses);
+    const hadIcon = toggle.classList.contains("ed11y-link") || toggle.classList.contains("ed11y-seo");
+    toggle.classList.remove(...iconClasses);
     toggle.classList.toggle("dismissable", isWarningStyled(result) && !dismissed);
+    const severityLabel = () => result.type !== "error" ? Lang._("WARNING") : Lang._("ERROR");
     if (isLinkResult(result)) {
       const linkType = linkTypes[result.type];
       toggle.classList.add("ed11y-link", linkType.className);
       toggle.setAttribute("aria-label", Lang._(linkType.badge));
       toggle.innerHTML = dismissed ? sprite.linkHidden : sprite.linkBroken;
-    } else if (wasLink) {
-      toggle.setAttribute(
-        "aria-label",
-        result.type !== "error" ? Lang._("WARNING") : Lang._("ERROR")
-      );
+    } else if (!dismissed && isSeoResult(result)) {
+      toggle.classList.add("ed11y-seo");
+      toggle.setAttribute("aria-label", severityLabel());
+      toggle.innerHTML = sprite.seo;
+    } else if (hadIcon) {
+      toggle.setAttribute("aria-label", severityLabel());
       toggle.innerHTML = dismissed ? sprite.dismiss : "";
     }
   };
@@ -7111,6 +7758,95 @@ ${this.error.stack}
       result.markEntry = entry;
     }
   }
+  const TEXT_BLOCKS = /* @__PURE__ */ new Set(["P", "LI", "BLOCKQUOTE", "DD", "DT", "FIGCAPTION", "TD", "TH"]);
+  const NESTED_TEXT_BLOCKS = "p, li, blockquote, dd, dt, figcaption, td, th";
+  const HEADING_TAG = /^H[1-6]$/;
+  const SUBHEADING_MAX_WORDS = 300;
+  function wordCount(text) {
+    return String(text ?? "").trim().split(/\s+/u).filter((word) => /[\p{L}\p{N}]/u.test(word)).length;
+  }
+  const isHeading = ($el) => HEADING_TAG.test($el.tagName) || $el.getAttribute("role") === "heading" && $el.hasAttribute("aria-level");
+  function checkNoSubheadings() {
+    const rule = State.option.checks.QA_NO_SUBHEADINGS;
+    if (!rule) return;
+    const maxWords = Number(rule.maxWords) > 0 ? Number(rule.maxWords) : SUBHEADING_MAX_WORDS;
+    const sections = [];
+    let section = null;
+    let root = null;
+    Elements.Found.Everything.forEach(($el) => {
+      const heading = isHeading($el);
+      if (!heading && (!TEXT_BLOCKS.has($el.tagName) || $el.querySelector(NESTED_TEXT_BLOCKS))) {
+        return;
+      }
+      const elRoot = Constants.Root.areaToCheck.find((area) => area.contains($el)) ?? null;
+      if (heading || elRoot !== root) {
+        root = elRoot;
+        section = null;
+        if (heading) return;
+      }
+      const words = wordCount(getText($el));
+      if (!words) return;
+      if (!section) {
+        section = { element: $el, words: 0 };
+        sections.push(section);
+      }
+      section.words += words;
+    });
+    sections.filter((part) => part.words > maxWords).forEach((part) => {
+      pushResult$1({
+        test: "QA_NO_SUBHEADINGS",
+        element: part.element,
+        type: "warning",
+        args: [part.words, maxWords],
+        dismiss: getText(part.element).slice(0, 100)
+      });
+    });
+  }
+  let unaliasedSource = null;
+  let unaliasedPatterns = [];
+  function compilePatterns(patterns) {
+    const list = Array.isArray(patterns) ? patterns : [patterns];
+    return list.filter((pattern) => typeof pattern === "string" && pattern !== "").flatMap((pattern) => {
+      try {
+        return [new RegExp(pattern, "i")];
+      } catch (error) {
+        console.warn(`Editoria11y: HREF_UNALIASED pattern ${pattern} is invalid`, error);
+        return [];
+      }
+    });
+  }
+  function checkUnaliasedLinks() {
+    const rule = State.option.checks.HREF_UNALIASED;
+    if (!rule?.patterns) return;
+    if (rule.patterns !== unaliasedSource) {
+      unaliasedSource = rule.patterns;
+      unaliasedPatterns = compilePatterns(rule.patterns);
+    }
+    if (!unaliasedPatterns.length) return;
+    const { host } = window.location;
+    Elements.Found.Links.forEach(($el) => {
+      const href = $el.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+      let url2;
+      try {
+        url2 = new URL(href, document.baseURI);
+      } catch {
+        return;
+      }
+      if (!/^https?:$/.test(url2.protocol) || url2.host !== host) return;
+      const path = url2.pathname + url2.search;
+      if (unaliasedPatterns.some((pattern) => pattern.test(path))) {
+        pushResult$1({
+          test: "HREF_UNALIASED",
+          element: $el,
+          type: "warning",
+          args: [href],
+          inline: true,
+          dismiss: href
+        });
+      }
+    });
+  }
   function prepareCustomRuleset() {
     State.option.customRules?.forEach((cr) => {
       Lang.testNames[cr.testKey] = cr.testName;
@@ -7204,6 +7940,8 @@ ${this.error.stack}
         });
       });
     }
+    checkNoSubheadings();
+    checkUnaliasedLinks();
   }
   function resetCaches() {
     resetGetText();
@@ -9520,16 +10258,28 @@ ${this.error.stack}
       countNumber.textContent = `${this.issueIndex + 1} / ${UI.jumpList.length}`;
       const countText = this.wrapper.querySelector(".count-text");
       countText.textContent = Lang._("ALERT_TEXT");
-      if (UI.english && UI.splitConfiguration) {
-        const countPrefix = document.createElement("span");
-        countText.insertAdjacentElement("beforebegin", countPrefix);
-        if (this.result.outsideContentRoots) {
-          countPrefix.textContent = Lang._("issueTemplate");
-        } else if (UI.splitConfiguration.devChecks[this.result.test]) {
-          countPrefix.textContent = Lang._("issueDeveloper");
+      if (isSeoResult(this.result)) {
+        let prefix = "";
+        prefix = Lang._("issueSEO");
+        if (prefix) {
+          const countPrefix = document.createElement("span");
+          countPrefix.textContent = prefix;
+          countText.insertAdjacentElement("beforebegin", countPrefix);
+          countPrefix.insertAdjacentElement("afterend", document.createElement("br"));
         }
-        const br = document.createElement("br");
-        countPrefix.insertAdjacentElement("afterend", br);
+      } else if (UI.splitConfiguration.active && UI.splitConfiguration.showDev) {
+        let prefix = "";
+        if (this.result.outsideContentRoots) {
+          prefix = Lang._("issueTemplate");
+        } else if (UI.splitConfiguration.devChecks.has(this.result.test)) {
+          prefix = Lang._("issueDeveloper");
+        }
+        if (prefix) {
+          const countPrefix = document.createElement("span");
+          countPrefix.textContent = prefix;
+          countText.insertAdjacentElement("beforebegin", countPrefix);
+          countPrefix.insertAdjacentElement("afterend", document.createElement("br"));
+        }
       }
       if (UI.jumpList.length > 1) {
         this.prev = this.wrapper.querySelector(".prev");
@@ -10202,6 +10952,14 @@ ${this.error.stack}
     HREF_UNVERIFIABLE: "This link needs a manual check",
     HREF_REDIRECT: "This link redirects to a different site",
     HREF_SERVER_ERROR: "The linked site may be down",
+    // Link checker results on embedded content (brokenLinksEmbeds).
+    SRC_BROKEN: "This embedded content is missing",
+    SRC_UNPUBLISHED: "Did you mean to embed unpublished content?",
+    SRC_MARKED_BROKEN: "This embed was marked broken by an editor",
+    SRC_ACCESS: "Did you mean to embed password-protected content?",
+    SRC_UNVERIFIABLE: "This embed needs a manual check",
+    SRC_REDIRECT: "This embed redirects to a different site",
+    SRC_SERVER_ERROR: "The embedded site may be down",
     // Link checker reasons, which refine the statuses above.
     HREF_BAD_HOST: "This link is broken",
     HREF_MALFORMED: "This link address has a typo",
@@ -10216,6 +10974,7 @@ ${this.error.stack}
     HREF_FTP: "FTP links no longer open in browsers",
     HREF_APP_LINK: "This link opens an app",
     HREF_REDIRECT_APP: "This link redirects to an app or email address",
+    HREF_UNALIASED: "This link uses an unaliased system path",
     LINK_PLACEHOLDER_ALT: "This linked alt text may be a placeholder",
     LINK_STOPWORD: "This link only contains generic words",
     LINK_STOPWORD_ARIA: "The purpose of this link is visually hidden",
@@ -10242,6 +11001,7 @@ ${this.error.stack}
     QA_IN_PAGE_LINK: "Broken same-page link",
     QA_JUSTIFY: "Do not justify text",
     QA_NESTED_COMPONENTS: "Nested interactive layout components",
+    QA_NO_SUBHEADINGS: "Does this long text need subheadings?",
     QA_PDF: "Is there an alternative for this PDF?",
     QA_SMALL_TEXT: "Text is too small",
     QA_STRONG_ITALICS: "Large blocks of emphasized text are harder to read",
@@ -10337,6 +11097,14 @@ ${this.error.stack}
     HREF_UNVERIFIABLE: "<p>The link might be fine, but the server blocked the link checker. Please open the link and confirm it works:</p>",
     HREF_REDIRECT: "<p>Please confirm the redirect is valid, and consider updating the link to the new address.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>",
     HREF_SERVER_ERROR: "<p>The linked site returned an error or did not respond. Open the link and confirm it works:</p>",
+    // Link checker results on embedded content. The ruleset appends the source after these.
+    SRC_BROKEN: "<p>The embedded URL did not exist when last checked, so visitors may see an empty frame or broken player. Please confirm it is gone, then fix or remove this embed:</p>",
+    SRC_UNPUBLISHED: "<p>Please publish the embedded content or update the embed URL:</p>",
+    SRC_MARKED_BROKEN: "<p>Please update this embed URL if it is still broken:</p>",
+    SRC_ACCESS: "<p>This embed loads content that anonymous visitors cannot see. Confirm that this is intentional:</p>",
+    SRC_UNVERIFIABLE: "<p>The embed might be fine, but the server blocked the link checker. Please confirm it works as intended:</p>",
+    SRC_REDIRECT: "<p>The content in this embed has been redirected to a different URL. Please update the embed code if this is still the content you want displayed.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>",
+    SRC_SERVER_ERROR: `<p>The embedded content's site returned an error or did not respond. Please confirm it works:</p>`,
     HREF_BAD_HOST: "<p>The site name in this link is not valid. Look for a typo:</p>",
     HREF_MALFORMED: "<p>The address may contain a space or a character that is not allowed in links:</p>",
     HREF_SCHEME_TYPO: '<p>The start of this link (such as "https://" or "mailto:") is misspelled or incomplete, so browsers cannot open it:</p>',
@@ -10350,6 +11118,7 @@ ${this.error.stack}
     HREF_FTP: '<p>Web browsers cannot open "ftp:" links. Check whether the file is also available at an "https://" address, or provide users with instructions for downloading file transfer software:</p>',
     HREF_APP_LINK: "<p>This link opens another program, such as a calendar, meeting or music app, instead of a web page. Confirm it opens the right app, and that visitors without that app have another way to reach this content:</p>",
     HREF_REDIRECT_APP: "<p>This link forwards visitors to an app or an email address instead of a web page. Confirm that this is intentional, or update the link.</p><p><strong>Redirects to:</strong> %(redirectsTo)</p>",
+    HREF_UNALIASED: `<p><strong>Link:</strong> <code>%(LINK)</code></p><p>Use the canonical alias instead, so search engines only index the meaningful URL.</p><p>${why.fix}Click through to see where this redirects to, and then use that URL.</p>`,
     LINK_NEW_TAB: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Set this link to open in the same tab, or <a href="https://itmaybejj.github.io/linkpurpose/">warn users</a> first.</p><div class="why"><p>Readers can always <em>choose</em> to open a link in a new tab. When a link forces open a new tab, it is often confusing or annoying, especially for assistive device users who wonder why their browser's "back" button stopped working.</p><p>Note: forms are the exception. When the user is filling out a form, opening a link in the same window could cause them to lose their work, so links within forms usually open in new tabs.</p></div>`,
     LINK_PLACEHOLDER_ALT: `<p><strong>Alt text:</strong> <i>%(alt)</i></p><p>${why.fix}Use the title of the link destination as alt text for linked images.</p>${why.imageLinks}`,
     LINK_STOPWORD: `<p>Link text: <i>%(ERROR)</i></p><p>${why.fix}Use link text that describes its destination.</p>${why.links}`,
@@ -10373,6 +11142,7 @@ ${this.error.stack}
     QA_IN_PAGE_LINK: `<p><strong>URL:</strong> <i>#%(ID)</i></p><p><strong>Link:</strong> <code>%(TEXT)</code></p><p>The link target does not match any elements on this page.</p><div class="why"><p>Note for developers: if this is not a normal link, and the link target is a placeholder for a JavaScript event, make sure to test that it works when clicked with a keyboard before adding this to the checker ignore list.</p></div>`,
     QA_JUSTIFY: `<p>Justified text inserts extra spaces to align paragraphs to both the left and right margins. The irregular gaps from line to line make the text more difficult to read for many people.</p><p>${why.fix}Use left-aligned text.</p>`,
     QA_NESTED_COMPONENTS: "Avoid nesting interactive layout components, such as placing accordions within other accordions, or placing tabs inside accordions and vice versa. This can complicate navigation, increase cognitive overload, and lead to people overlooking content.",
+    QA_NO_SUBHEADINGS: `<p>This text runs for %(WORDS) words without a heading. Long blocks of text are hard to skim, for visitors and for search engines.</p><p>${why.fix}Add a subheading at least every %(MAX) words, where the topic changes.</p>${why.headings}`,
     QA_PDF: `<p><strong>Link:</strong> <i>%(TEXT)</i></p><p>${why.fix}Do one of the following:</p><ul><li>Link to a Web page instead,</li><li><em>Also</em> link to a Web page or editable document, so this PDF is only the "printable" option, or</li><li>At a minimum make sure this PDF is readable with screen readers by <a href='https://webaim.org/techniques/acrobat/' target='_blank'>manually checking that it has been tagged</a> with headings, column reading order, table headers, and alt text.</li>	</ul>	<div class="why"><p>Tip: mobile and assistive device users almost universally prefer Web pages to PDFs. PDFs do not reflow for mobile devices, and are often missing tags that must be present to navigate their text with screen readers.</p></div>`,
     QA_SMALL_TEXT: `<p><strong>Text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Stay above 80% of the default font size. Small text is hard to read, particularly for those with low vision.</p>`,
     QA_STRONG_ITALICS: `<p><strong>Text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Reserve bold and italic for key words and phrases.</p><div class="why"><p>Note: if this is a quotation, the blockquote tag can be used to set it apart.</p></div>`,
@@ -10437,6 +11207,8 @@ ${this.error.stack}
     issueContent: "Content issue",
     issueDeveloper: "Developer issue",
     issueTemplate: "Template issue",
+    issueSEO: "SEO issue",
+    // Translate to "Search issue" in languages without SEO acronym usage
     linkBrokenBadge: "Broken link",
     linkManualBadge: "Check this link",
     linkHiddenBadge: "Hidden link alert",
@@ -10531,569 +11303,6 @@ ${this.error.stack}
     strings: Object.assign(Sa11yStrings.strings, interfaceStrings, tips, englishOverrides),
     testNames,
     ruleset: Object.assign({}, Sa11yStrings.ruleset, englishOverrides)
-  };
-  const defaults = {
-    // Default options.
-    // Sa11y properties =======================
-    // Target area to check
-    checkRoot: false,
-    // Editoria11y uses "checkRoots" below.
-    fixedRoots: false,
-    // Array of root elements to check, e.g. [editableEl].
-    framePositioners: false,
-    // Parallel array of wrapper elements outside each
-    // iframe; framePositioners[i] offsets annotations for fixedRoots[i]. Use
-    // false (or omit) when roots are in the main document.
-    alertAttachTo: false,
-    // Positioned element (or a selector for one) to
-    // append alert buttons and highlights to, instead of panelAttachTo. They
-    // are positioned relative to it, so they scroll and clip with it. Tips
-    // still attach to panelAttachTo. If it leaves the page, alerts fall back to
-    // panelAttachTo; pass a replacement to Ed11y.setAlertAttachTo().
-    // Exclusions
-    containerIgnore: "",
-    contrastIgnore: ".sr-only",
-    outlineIgnore: "",
-    headerIgnore: "",
-    headerIgnoreSpan: "ed11y-element-heading-label, .ed11y-wrapper",
-    headerIgnoreStrings: "",
-    imageIgnore: 'img[aria-hidden="true"], [aria-hidden="true"] img, img[role="presentation"], a[href][aria-label] img, button[aria-label] img, a[href][aria-labelledby] img, button[aria-labelledby] img',
-    ignoreByTest: {},
-    linkIgnore: '[aria-hidden="true"][tabindex="-1"]',
-    linkIgnoreSpan: ".ed11y-element",
-    linkIgnoreStrings: [],
-    // @todo cms/documentation this changed to array
-    ignoreContentOutsideRoots: false,
-    // @todo cms/documentation was headingsOnlyFromCheckRoots
-    // Control panel settings
-    // aboutContent: '', // @todo implement?
-    panelPosition: "right",
-    // @todo use?
-    // showMovePanelToggle: true, // @todo implement?
-    // checkAllHideToggles: false, // @todo implement?
-    developerChecksOnByDefault: false,
-    // @todo cms use?
-    // Page outline
-    showHinPageOutline: false,
-    showTitleInPageOutline: false,
-    // Image outline
-    showImageOutline: true,
-    editImageURLofCMS: "",
-    relativePathImageSRC: "",
-    relativePathImageID: "",
-    ignoreEditImageURL: [],
-    ignoreEditImageClass: [],
-    // Other features
-    delayCheck: 0,
-    delayCustomCheck: 500,
-    detectSPArouting: false,
-    doNotRun: "",
-    headless: false,
-    selectorPath: false,
-    shadowComponents: "",
-    autoDetectShadowComponents: false,
-    // Annotations
-    showGoodImageButton: true,
-    showGoodLinkButton: true,
-    dismissAnnotations: true,
-    dismissAll: true,
-    ignoreHiddenOverflow: "",
-    // Not yet implemented.
-    insertAnnotationBefore: "",
-    // Readability
-    readabilityPlugin: false,
-    readabilityRoot: "main",
-    readabilityIgnore: "",
-    // Contrast
-    contrastPlugin: false,
-    contrastAlgorithm: "AA",
-    // Other plugins
-    // Wait for external JS to insert results. Each external test listens for
-    // `ed11yRunCustomTests`, pushes objects shaped like
-    // { test, element, type, content, dismiss } onto Ed11y.State.results, then
-    // dispatches `ed11yResume`. Echo the run ID to have late answers ignored:
-    //   document.addEventListener('ed11yRunCustomTests', (e) => {
-    //     const runId = e.detail.runId;
-    //     // ...push results, then:
-    //     document.dispatchEvent(new CustomEvent('ed11yResume', { detail: { runId } }));
-    //   });
-    // An answer whose runId is not the current run's is ignored; an answer
-    // without one is counted for the current run. Tests that miss the 1000ms
-    // deadline are dropped. Besides 'error' and 'warning', external tests
-    // may push `type: 'link'` (broken link) or `type: 'linkManual'`
-    // (unverifiable link); see utils/result-types.js, or hand link checker
-    // results over through `brokenLinks` below instead. Any extra `data`
-    // object on the result is echoed back in `ed11yResults` and
-    // `ed11yDismissalUpdate`.
-    customTests: 0,
-    customRules: [],
-    // Rulebuilder. Provide an array of objects:
-    /**
-     * [
-     *  {
-     *  // Required:
-     *  testKey        Machine name:    'myTest'
-     *  testName       Tip title:       'My Test'
-     *  tipContent     Tip HTML:        '<p>Hello.</p>'
-     *  elementSet     State.Found set: 'Links'
-     *
-     *  // Optional:
-     *  filterSelector CSS selector: '.bad:not(.ok)'
-     *  includeText    Alert if string in text: ['annual report', 'form']
-     *  caseSensitive  true/false (default)
-     *  excludeText    Don't alert if string in text: ['print']
-     *  dismissKey     'text', 'attributes' or 'html' (default)
-     *  type           'warning' or 'error' (default)
-     *  }
-     *  {
-     *   (another rule)
-     *  }
-     * ]
-     */
-    // Link checker results. List links to flag. Setting any enables
-    // the Broken Links panel in the visualizer.
-    // Editor actions emit an `ed11yDismissalUpdate` event with
-    // a `hash`, `href` and `status` in `dismissData`. See
-    // rulesets/broken-links.js for the status table. Provide:
-    /**
-     * {
-     *  href         Required. The URL as the checker stored it.
-     *  status       Required. The problem: 'broken' | 'unpublished' |
-     *               'access' | 'unverifiable' | 'redirect' | 'serverError' |
-     *               'markedBroken'
-     *  reason       The checker's machine reason, e.g. 'invalid_email'. A
-     *               reason listed under the status in LINK_REASONS gets its
-     *               own title and tip; any other falls back to the status.
-     *  dismissed    The verdict, if any: 'ok' (an editor marked the link OK
-     *               site-wide) or 'hide' (this editor ignored the alert).
-     *  checkerStatus  With status 'markedBroken': the checker's own finding,
-     *               painted once the mark is lifted (Mark OK, or Restore by
-     *               an editor who may mark links). Any status but
-     *               'markedBroken', or 'unflagged' when the checker alone
-     *               would not flag the link. Without it, a lifted mark stays
-     *               painted until the page reloads.
-     *  redirectsTo  Where a 'redirect' link now lands.
-     *  hash         Opaque id echoed back in events. Defaults to the href.
-     * }
-     */
-    brokenLinks: [],
-    // Hosts whose links the checker stores as root-relative paths. The page's
-    // own host always counts.
-    brokenLinksInternalHosts: [],
-    // Path prefixes the checker strips from internal links before storing
-    // them, e.g. a subdirectory base path or a language prefix: ['/en'].
-    brokenLinksPathPrefixes: [],
-    // Query parameters that identify an internal link when the checker stores
-    // only some of them; an anchor is matched without the others, e.g. an image
-    // token: ['page']. Null keeps every parameter. External links are untouched.
-    brokenLinksPreserveParams: null,
-    // Query parameters the checker always drops from internal links, even with
-    // no preserve list, e.g. those a report adds to its links: ['ed1ref'].
-    brokenLinksStripParams: [],
-    // Where to look for the flagged links: a CSS selector for the containers
-    // the checker harvested, e.g. 'body' when it read menus and footers too.
-    // False paints only links inside the check roots. Container ignores
-    // (containerIgnore, ignoreElements) apply either way.
-    brokenLinksRoots: false,
-    // Which link checker manual checks ('access', 'unverifiable', 'redirect',
-    // 'serverError')
-    // are painted like any other manual check. Statuses removed from this list
-    // hide until the visualizer panel opens. A site with many links the checker
-    // cannot verify is overwhelming; this convert checking to a manual task:
-    //   brokenLinksShowChecks: ['redirect'],  // unverifiable and access hide
-    //   brokenLinksShowChecks: [],            // every manual check hides
-    brokenLinksShowChecks: ["access", "unverifiable", "redirect", "serverError"],
-    // Whether editors may Mark OK and Mark broken on flagged links. Null
-    // follows allowOK.
-    allowLinkMarks: null,
-    linksAdvancedPlugin: true,
-    formLabelsPlugin: true,
-    embeddedContentPlugin: true,
-    developerPlugin: false,
-    // @todo CMS enable following
-    externalDeveloperChecks: false,
-    colourFilterPlugin: false,
-    exportResultsPlugin: false,
-    // Options for accName computation: Ignore ARIA on these elements.
-    ignoreAriaOnElements: false,
-    // e.g. 'h1,h2,h3,h4,h5,h6'
-    ignoreTextInElements: false,
-    // e.g. '.inner-node-hidden-in-CSS'
-    // Shared properties for some checks
-    susAltStopWords: "",
-    linkStopWords: "",
-    extraPlaceholderStopWords: "",
-    imageWithinLightbox: "",
-    initialHeadingLevel: [],
-    // @todo document change?
-    // Sets previous heading level for contentEditable fields.
-    // With 'ignore' set, first heading level is ignored in editable zones.
-    // This is ideal for systems with separate backend editing pages.
-    // Set to 'inherit' for fields edited in a frontend context.
-    /*
-    [
-      {
-        selector: '.example-inherit',
-        previousHeading: 'inherit',
-      },
-      {
-        selector: '.example-l3',
-        previousHeading: 3,
-      },
-    ],*/
-    // Editoria11y Only ==============================
-    // checkRoots: false, // todo document change
-    // ignoreElements: '', // todo document change
-    splitConfiguration: false,
-    /*
-        // List checks and config for reporting results not shown to editors.
-        // If split configuration is set, the check and option keys must be present.
-        syncOnlyConfiguration {
-          checks: [], // Test keys defined below to not be display on page.
-    
-          options: {
-            checkRoot: false,
-            containerIgnore: '',
-            contrastIgnore: '.sr-only',
-            outlineIgnore: '',
-            headerIgnore: '',
-            imageIgnore: '',
-            linkIgnore: '[aria-hidden][tabindex="-1"]',
-          },
-        }
-        */
-    // Set alertModes:
-    alertMode: "userPreference",
-    // 'headless': do not draw run
-    // 'userPreference: respect user preference.
-    // 'polite': open for new issues.
-    // 'assertive': open for any issues.
-    // 'active': always open.
-    // CMS integrations can switch between polite & headless at runtime.
-    inlineAlerts: true,
-    watchForChanges: "checkRoots",
-    // 'document', false, 'checkRoots';
-    // This covers CKEditor, TinyMCE and Gutenberg. Being less specific may help performance.
-    editableContent: '[contenteditable="true"]:not(.gutenberg__editor [contenteditable]), .gutenberg__editor .run-run-skeleton__content',
-    // Dismissed alerts
-    currentPage: window.location.pathname,
-    allowHide: true,
-    // Enables end-user ignore button
-    allowOK: true,
-    // Enables end-user mark OK button
-    syncedDismissals: false,
-    // Provide empty or populated object {} to enable sync functions
-    pepper: window.location.hostname,
-    // Provide a string to seed hashes.
-    reportsURL: false,
-    // Provides a link to site-wide reports
-    showDismissed: false,
-    // start panel with dismissed items visible; used when coming directly from a dashboard
-    // Hide all alerts if these elements are absent, e.g., ".edit-button"
-    // Used to not heckle editors on pages they cannot fix; they can still click a "show hidden" button to check manually.
-    ignoreAllIfAbsent: false,
-    ignoreAllIfPresent: false,
-    // @todo CMS test.
-    // Disable checker altogether if these elements are present or absent, e.g., ".live-editing-toolbar, .frontpage" or ".editable-content"
-    preventCheckingIfPresent: false,
-    preventCheckingIfAbsent: false,
-    // Disable the "is this element visible" check on themes that have 0-height elements.
-    checkVisible: true,
-    // Selector list for elements where the tip opening JS should wait for your theme to modify the DOM or CSS before opening the tip.
-    hiddenHandlers: "",
-    panelOffsetX: "min(25px, 2vw)",
-    panelOffsetY: "min(25px, 2vh)",
-    panelNoCover: "",
-    // select other buttons to avoid.
-    panelAttachTo: document.body,
-    // Selector list for elements that hide overflow, truncating buttons.
-    constrainButtons: false,
-    // Interface
-    theme: "sleekTheme",
-    sleekTheme: {
-      bg: "#eff2ff",
-      bgHighlight: "#7b1919",
-      bgOutlines: "#276499",
-      code: "#b2cbff",
-      text: "#20160c",
-      primary: "#276499",
-      primaryText: "#eff2ff",
-      button: "transparent",
-      // deprecate?
-      panelBar: "#1e517c",
-      panelBarText: "#fffdf7",
-      panelBarShadow: "0 0 0 1px #276499",
-      activeTab: "#276499",
-      activeTabText: "#fffffe",
-      focusRing: "#007aff",
-      outlineWidth: "1px",
-      borderRadius: "3px",
-      ok: "#1f5381",
-      warning: "rgb(250, 216, 89)",
-      warningText: "#20160c",
-      alert: "rgb(184, 5, 25)",
-      alertText: "#f4f7ff"
-    },
-    darkTheme: {
-      bg: "#0a2051",
-      bgHighlight: "#7b1919",
-      bgOutlines: "#f4f7ff",
-      code: "#cbd8f3",
-      text: "#f4f7ff",
-      primary: "#cbd8f3",
-      // '#3052a0',
-      primaryText: "#00081d",
-      // '#f4f7ff',
-      button: "transparent",
-      panelBar: "#3052a0",
-      panelBarText: "#f4f7ff",
-      panelBarShadow: "inset 0 0 1px, 0 0 0 1px #0a2051",
-      activeTab: "#0a2051",
-      activeTabText: "#fffffe",
-      focusRing: "cyan",
-      outlineWidth: "2px",
-      borderRadius: "3px",
-      ok: "#0a307a",
-      warning: "rgb(250, 216, 89)",
-      warningText: "#20160c",
-      alert: "rgb(184, 5, 25)",
-      alertText: "#f4f7ff"
-    },
-    lightTheme: {
-      bg: "#fffffe",
-      bgHighlight: "#7b1919",
-      bgOutlines: "#0a307a",
-      code: "#b2cbff",
-      text: "#20160c",
-      primary: "#0a307a",
-      primaryText: "#fffdf7",
-      panelBar: "#0a307a",
-      panelBarText: "#f4f7ff",
-      panelBarShadow: "0 0 0 1px #0a307a",
-      button: "transparent",
-      activeTab: "#b9c0cf",
-      activeTabText: "#20160c",
-      focusRing: "#007aff",
-      outlineWidth: "0px",
-      borderRadius: "3px",
-      ok: "#0a307a",
-      warning: "rgb(250, 216, 89)",
-      warningText: "#20160c",
-      alert: "rgb(184, 5, 25)",
-      alertText: "#f4f7ff"
-    },
-    // Base z-index for buttons.
-    // 1299 maximizes TinyMCE compatibility.
-    buttonZIndex: 1299,
-    // CSS overrides and additions.
-    baseFontSize: "clamp(14px, 1.6vw, 16px)",
-    baseFontFamily: '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif',
-    linksUrls: false,
-    // get from language pack
-    linksMeaningless: false,
-    // get from language pack
-    // CMS text shown in place of an empty alt (e.g. WP's "This image has an
-    // empty alt attribute; its file name is %s"). String entries match the start
-    // of the alt; RegExp entries are used as authored, for templates whose
-    // variable part can come first. Bidi control characters are ignored.
-    altPlaceholder: [],
-    editLinks: false,
-    // Add links to edit content in tooltips.
-    userPrefersShut: store.getItem("editoria11yShow") === "0",
-    // Sa11y checks ==================
-    checks: {
-      // Sa11y: Heading checks
-      HEADING_SKIPPED_LEVEL: {
-        type: "warning"
-      },
-      HEADING_EMPTY_WITH_IMAGE: true,
-      HEADING_EMPTY: true,
-      HEADING_FIRST: {
-        type: "warning"
-      },
-      // @todo CMS
-      HEADING_LONG: {
-        maxLength: 170
-      },
-      HEADING_MISSING_ONE: false,
-      HEADING_UNPRONOUNCEABLE: true,
-      // @todo
-      // Sa11y: Image checks
-      MISSING_ALT_LINK: true,
-      MISSING_ALT_LINK_HAS_TEXT: true,
-      MISSING_ALT: true,
-      IMAGE_DECORATIVE_CAROUSEL: false,
-      // Todo consider.
-      LINK_IMAGE_NO_ALT_TEXT: {
-        type: "error"
-      },
-      LINK_IMAGE_TEXT: false,
-      // Not interested.
-      IMAGE_FIGURE_DECORATIVE: {
-        type: "warning"
-      },
-      // New
-      IMAGE_DECORATIVE: {
-        type: "warning"
-      },
-      LINK_ALT_FILE_EXT: true,
-      ALT_FILE_EXT: true,
-      LINK_PLACEHOLDER_ALT: true,
-      ALT_PLACEHOLDER: true,
-      LINK_SUS_ALT: true,
-      SUS_ALT: true,
-      LINK_IMAGE_LONG_ALT: {
-        maxLength: 160
-      },
-      IMAGE_ALT_TOO_LONG: {
-        maxLength: 160
-      },
-      LINK_IMAGE_ALT: false,
-      // Not interested.
-      LINK_IMAGE_ALT_AND_TEXT: true,
-      IMAGE_FIGURE_DUPLICATE_ALT: true,
-      IMAGE_PASS: false,
-      // Could be used to visualize alt content.
-      ALT_UNPRONOUNCEABLE: true,
-      LINK_ALT_UNPRONOUNCEABLE: true,
-      ALT_MAYBE_BAD: {
-        minLength: 15
-      },
-      LINK_ALT_MAYBE_BAD: {
-        minLength: 15
-      },
-      ALT_MAYBE_BAD_WARNING: true,
-      LINK_ALT_MAYBE_BAD_WARNING: true,
-      SVG_NO_ACCESSIBLE_NAME: true,
-      // Sa11y: Link checks
-      DUPLICATE_TITLE: false,
-      // Todo pro.
-      LINK_EMPTY_LABELLEDBY: false,
-      // Todo pro.
-      LINK_EMPTY_NO_LABEL: true,
-      LINK_STOPWORD: {
-        type: "warning"
-      },
-      LINK_STOPWORD_ARIA: false,
-      // Todo pro.
-      LINK_SYMBOLS: true,
-      LINK_CLICK_HERE: false,
-      LINK_DOI: true,
-      // Todo consider.
-      LINK_URL: {
-        maxLength: 20
-      },
-      LINK_LABEL: {
-        dismissAll: true
-      },
-      LINK_EMPTY: true,
-      LINK_IDENTICAL_NAME: false,
-      // Todo pro.
-      LINK_NEW_TAB: true,
-      LINK_FILE_EXT: true,
-      LINK_UNPRONOUNCEABLE: true,
-      LINK_MAYBE_BUTTON: true,
-      // Form label checks module not yet enabled.
-      // Todo pro.
-      LABELS_MISSING_IMAGE_INPUT: false,
-      LABELS_INPUT_RESET: false,
-      LABELS_MISSING_LABEL: false,
-      LABELS_ARIA_LABEL_INPUT: false,
-      LABELS_NO_FOR_ATTRIBUTE: false,
-      LABELS_PLACEHOLDER: false,
-      ARIA_INPUT_FIELD_NAME: false,
-      // Embedded content checks
-      EMBED_AUDIO: {
-        sources: ""
-      },
-      EMBED_VIDEO: {
-        sources: "youtube-nocookie.com"
-      },
-      EMBED_DATA_VIZ: {
-        sources: ""
-      },
-      EMBED_UNFOCUSABLE: true,
-      EMBED_GENERAL: true,
-      EMBED_MISSING_TITLE: true,
-      // Quality assurance checks
-      QA_BAD_LINK: {
-        sources: ""
-      },
-      // useless without sources.
-      QA_STRONG_ITALICS: true,
-      QA_IN_PAGE_LINK: true,
-      QA_DOCUMENT: false,
-      // Todo CMS consider.
-      QA_PDF: {
-        sources: "a[href$='.pdf'], a[href*='.pdf?'], a[href*='/pdf/']",
-        dismissAll: true
-      },
-      QA_BLOCKQUOTE: true,
-      QA_FAKE_HEADING: true,
-      QA_FAKE_LIST: true,
-      QA_UPPERCASE: true,
-      QA_UNDERLINE: true,
-      QA_SUBSCRIPT: true,
-      QA_NESTED_COMPONENTS: false,
-      // Todo pro.
-      QA_JUSTIFY: true,
-      // Todo pro.
-      QA_SMALL_TEXT: false,
-      // Todo pro.
-      SUMMARY_EMPTY: true,
-      TABLES_MISSING_HEADINGS: true,
-      TABLES_SEMANTIC_HEADING: true,
-      TABLES_EMPTY_HEADING: true,
-      TABLES_INVALID_HEADERS_REF: true,
-      TABLES_SINGLE_COLUMN: true,
-      TABLES_SINGLE_CELL: true,
-      // Sa11y: Meta checks
-      META_LANG: false,
-      // Todo pro.
-      META_SCALABLE: false,
-      // Not interested.
-      META_MAX: false,
-      // Not interested.
-      META_REFRESH: false,
-      // Todo pro.
-      META_LANG_VALID: false,
-      META_LANG_SUGGEST: false,
-      META_TITLE_UNDESCRIPTIVE: false,
-      PAGE_LANG_CONFIDENCE: false,
-      // Sa11y: Language checks
-      LANG_OF_PARTS: true,
-      LANG_MISMATCH: true,
-      LANG_OF_PARTS_ALT: true,
-      // Sa11y: Developer checks
-      DUPLICATE_ID: false,
-      META_TITLE: false,
-      UNCONTAINED_LI: false,
-      TABINDEX_ATTR: false,
-      HIDDEN_FOCUSABLE: false,
-      LABEL_IN_NAME: false,
-      BTN_EMPTY: false,
-      BTN_EMPTY_LABELLEDBY: false,
-      BTN_ROLE_IN_NAME: false,
-      BTN_UNPRONOUNCEABLE: true,
-      // @todo
-      EMBED_VIDEO_AUTOPLAY: true,
-      // Sa11y: Contrast checks
-      // Todo pro.
-      CONTRAST_WARNING: false,
-      // dismissAll
-      CONTRAST_INPUT: false,
-      CONTRAST_ERROR: false,
-      CONTRAST_PLACEHOLDER: false,
-      CONTRAST_PLACEHOLDER_UNSUPPORTED: false,
-      // Show error on unsupported color spaces.
-      CONTRAST_ERROR_GRAPHIC: false,
-      CONTRAST_WARNING_GRAPHIC: false,
-      // Don't enable.
-      CONTRAST_UNSUPPORTED: false
-      // Show error on unsupported color spaces.
-      // @todo remove from CMS and deprecate.
-      // EMBED_CUSTOM: { sources: '#embed', },
-    }
   };
   const CSS_REFERENCES = /\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\[\s\S])*"|'(?:[^'\\\n]|\\[\s\S])*'|\burl\(\s*(?:"((?:[^"\\\n]|\\[\s\S])*)"|'((?:[^'\\\n]|\\[\s\S])*)'|([^\s"'()]*))\s*\)|(@import\b)|(\bimage-set\()/gi;
   const ABSOLUTE_REFERENCE = /^(?:[a-z][a-z\d+.-]*:|\/\/|#)/i;

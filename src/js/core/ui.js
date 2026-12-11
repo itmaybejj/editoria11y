@@ -67,7 +67,7 @@ export const UI = {
     active: false,
     showDev: false,
     contentOptions: {},
-    devChecks: [],
+    devChecks: new Set(),
     devOptions: {},
     devResults: [],
   },

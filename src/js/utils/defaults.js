@@ -168,6 +168,11 @@ export const defaults = {
   // False paints only links inside the check roots. Container ignores
   // (containerIgnore, ignoreElements) apply either way.
   brokenLinksRoots: false,
+  // Whether flagged URLs are also painted where they are the source of
+  // embedded content: the src of an iframe, embed, video, audio, source or
+  // track. A <source> or <track> is painted on its player. Searched where
+  // links are (brokenLinksRoots), with tips that speak of an embed.
+  brokenLinksEmbeds: false,
   // Which link checker manual checks ('access', 'unverifiable', 'redirect',
   // 'serverError')
   // are painted like any other manual check. Statuses removed from this list
@@ -217,6 +222,11 @@ export const defaults = {
   // Editoria11y Only ==============================
   // checkRoots: false, // todo document change
   // ignoreElements: '', // todo document change
+
+  // Test keys drawn with the SEO icon instead of the warning/error glyph.
+  // Replaces, rather than extends, this list: include the defaults to keep
+  // them. Dismissed results keep the usual dismissed glyph.
+  seoChecks: ['HREF_UNALIASED'],
 
   splitConfiguration: false,
   /*
@@ -488,6 +498,13 @@ export const defaults = {
     QA_BAD_LINK: {
       sources: '',
     }, // useless without sources.
+    // Editoria11y checks in rulesets/custom-ruleset.js. Both are opt-in.
+    // true, or { maxWords: 300 }: words allowed between headings.
+    QA_NO_SUBHEADINGS: false,
+    // { patterns: ['^/node/\\d+/?(?:\\?|$)'] }: regular expressions tested
+    // against the path and query string of links to the page's own host.
+    // Useless without patterns.
+    HREF_UNALIASED: false,
     QA_STRONG_ITALICS: true,
     QA_IN_PAGE_LINK: true,
     QA_DOCUMENT: false, // Todo CMS consider.

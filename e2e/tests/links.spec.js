@@ -616,4 +616,76 @@ test.describe('Link checker results', () => {
     );
     expect(identity).toBe('/list?page=2');
   });
+
+  /** The tests and elements of the link results for `hash`, in page order. */
+  const readResultsFor = (page, hash) =>
+    page.evaluate(
+      (h) =>
+        Ed11y.State.results
+          .filter((r) => r.data?.hash === h)
+          .map((r) => ({ test: r.test, tag: r.element.localName, kind: r.data.kind ?? null }))
+          .sort((a, b) => a.tag.localeCompare(b.tag)),
+      hash,
+    );
+
+  test('paints flagged embedded content on its frame or player with brokenLinksEmbeds', async ({
+    page,
+  }) => {
+    // Visualizing repaints only when a result waits behind the visualizers.
+    await gotoPainted(page, `${PAGE}?embeds&deferChecks`);
+    expect(await hasResult(page, 'embed-frame'), 'The frame gets a result button').toBe(true);
+    expect(await hasResult(page, 'embed-linked'), 'The link to the same URL still does').toBe(
+      true,
+    );
+    expect(await hasResult(page, 'embed-fine'), 'Unflagged media is untouched').toBe(false);
+
+    expect(await readResultsFor(page, 'embed1'), 'One entry flags both uses of its URL').toEqual([
+      { test: 'HREF_BROKEN', tag: 'a', kind: null },
+      { test: 'SRC_BROKEN', tag: 'iframe', kind: 'embed' },
+    ]);
+    expect(
+      await readResultsFor(page, 'track1'),
+      'A caption track has no box of its own, so its player carries the result',
+    ).toEqual([{ test: 'SRC_UNVERIFIABLE', tag: 'video', kind: 'embed' }]);
+
+    await openTip(page, 'embed-frame');
+    const tip = await page.evaluate(readTip);
+    expect(tip.title, 'The tip speaks of an embed, not a link').toBe(
+      'This embedded content is missing',
+    );
+    expect(tip.targetHref, 'Tip links to the source').toBe('/no-such-embed');
+    expect(tip.buttons, 'The same verdicts as a broken link').toEqual(['Mark OK']);
+    await closeTip(page);
+
+    await visualize(page);
+    const statuses = await page.evaluate(() =>
+      Array.from(
+        document
+          .querySelector('ed11y-element-panel')
+          .shadowRoot.querySelectorAll('#ed11y-link-list li .ed11y-link-status'),
+      ).map((s) => s.textContent.trim()),
+    );
+    expect(statuses, 'Embeds are listed in the Links visualizer').toContain('Unverified');
+  });
+
+  test('leaves embedded content alone unless brokenLinksEmbeds is on', async ({ page }) => {
+    await gotoPainted(page, `${PAGE}?embeds&noEmbeds`);
+    expect(await hasResult(page, 'embed-frame'), 'The frame is not matched').toBe(false);
+    expect(await hasResult(page, 'embed-linked'), 'The link still is').toBe(true);
+    expect(await readResultsFor(page, 'track1')).toEqual([]);
+  });
+
+  test('warns about a brokenLinksEmbeds that is not a boolean and paints no embeds', async ({
+    page,
+  }) => {
+    const warnings = [];
+    page.on('console', (message) => {
+      if (message.type() === 'warning') {
+        warnings.push(message.text());
+      }
+    });
+    await gotoPainted(page, `${PAGE}?embeds&stringEmbeds`);
+    expect(warnings.some((w) => w.includes('brokenLinksEmbeds'))).toBe(true);
+    expect(await hasResult(page, 'embed-frame')).toBe(false);
+  });
 });

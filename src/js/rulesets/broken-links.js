@@ -18,6 +18,8 @@ import { UrlNormalizer } from '../utils/url-normalizer.js';
 // every page; `hide`: this editor ignored the alert). Dismissed entries
 // arrive hidden and offer Restore, which clears the verdict here so the
 // link is painted with its real status until the checker says otherwise.
+// With `brokenLinksEmbeds`, an entry also flags embedded content loading its
+// URL, with the same status and verdict but tips of its own (EMBED_TESTS).
 export const LINK_STATUSES = {
   broken: { test: 'HREF_BROKEN', type: 'link', label: 'linkStatusBroken' },
   unpublished: { test: 'HREF_UNPUBLISHED', type: 'link', label: 'linkStatusUnpublished' },
@@ -27,6 +29,23 @@ export const LINK_STATUSES = {
   redirect: { test: 'HREF_REDIRECT', type: 'linkManual', label: 'linkStatusRedirect' },
   serverError: { test: 'HREF_SERVER_ERROR', type: 'linkManual', label: 'linkStatusServerError' },
 };
+
+// The test an embed's result is painted with, by status (brokenLinksEmbeds).
+// Reasons describe how a link is written (a mailto: typo, a phone number), so
+// an embed takes its status's own test; its label still names the reason.
+export const EMBED_TESTS = {
+  broken: 'SRC_BROKEN',
+  unpublished: 'SRC_UNPUBLISHED',
+  markedBroken: 'SRC_MARKED_BROKEN',
+  access: 'SRC_ACCESS',
+  unverifiable: 'SRC_UNVERIFIABLE',
+  redirect: 'SRC_REDIRECT',
+  serverError: 'SRC_SERVER_ERROR',
+};
+
+// Embedded content a link checker may harvest the source of.
+export const EMBED_SOURCES =
+  'iframe[src], embed[src], video[src], audio[src], source[src], track[src]';
 
 // An entry's optional `reason` (the checker's machine reason) picks a more
 // specific test and label within its status. Reasons are listed per status
@@ -180,6 +199,13 @@ export function prepareBrokenLinks() {
     State.option.brokenLinksRoots = false;
   }
 
+  if (typeof State.option.brokenLinksEmbeds !== 'boolean') {
+    if (State.option.brokenLinksEmbeds !== undefined) {
+      console.warn('Editoria11y: brokenLinksEmbeds must be true or false.');
+    }
+    State.option.brokenLinksEmbeds = false;
+  }
+
   if (!Array.isArray(State.option.brokenLinksShowChecks)) {
     console.warn('Editoria11y: brokenLinksShowChecks must be an array of statuses.');
     State.option.brokenLinksShowChecks = [...MANUAL_LINK_STATUSES];
@@ -251,40 +277,84 @@ export const linkAnchors = () => {
   }
 };
 
+// The embedded content to match against the entries, when brokenLinksEmbeds
+// is on: inside the check roots, or the containers `brokenLinksRoots` names,
+// as linkAnchors() searches.
+export const embedSources = () => {
+  if (State.option.brokenLinksEmbeds !== true) {
+    return [];
+  }
+  const roots = State.option.brokenLinksRoots;
+  const where = typeof roots === 'string' && roots.trim() ? roots : 'root';
+  try {
+    return find(EMBED_SOURCES, where, Constants.Exclusions.Sa11yElements);
+  } catch (error) {
+    console.warn(`Editoria11y: could not search brokenLinksRoots "${roots}".`, error);
+    return find(EMBED_SOURCES, 'root', Constants.Exclusions.Sa11yElements);
+  }
+};
+
+// Where an embed's result is drawn: a <source> or <track> has no box of its
+// own, so on its player; null when it has none.
+const embedTarget = (source) =>
+  source.matches('source, track') ? source.closest('video, audio') : source;
+
+// Pushes the result for one use of a flagged URL: an anchor, or embedded
+// content (whose tips speak of an embed rather than a link).
+const paintEntry = (element, entry, embed) => {
+  const status = describeEntry(entry);
+  const test = embed ? EMBED_TESTS[entry.status] : status.test;
+  const hash = entry.hash ?? entry.href;
+  const data = { hash, href: entry.href, status: entry.status, redirectsTo: entry.redirectsTo };
+  if (embed) {
+    data.kind = 'embed';
+  }
+  const result = {
+    test,
+    element,
+    type: status.type,
+    content: buildContent(entry, test),
+    dismiss: Utils.prepareDismissal(`link${hash}`),
+    data,
+    brokenLink: entry,
+  };
+  if (entry.dismissed) {
+    result.dismissalStatus = entry.dismissed;
+  }
+  if (status.type === 'linkManual' && !showsLinkCheck(entry.status)) {
+    result.visualizerOnly = true;
+  }
+  State.results.push(result);
+};
+
 export function checkBrokenLinks() {
   if (!State.option.brokenLinks?.length) {
     return;
   }
   const normalizer = matchNormalizer();
   const byHref = indexEntries(normalizer);
+  // The entry for an element's resolved URL, or its attribute as written; null
+  // for none, or for an unflagged entry, whose broken mark was lifted and has
+  // nothing to show.
+  const entryFor = (resolved, written) => {
+    const entry = byHref.get(normalizer.identity(resolved)) ?? byHref.get(written);
+    return entry && entry.status !== UNFLAGGED ? entry : null;
+  };
   for (const anchor of linkAnchors()) {
     if (!anchor.matches('a[href]')) {
       continue;
     }
-    const entry =
-      byHref.get(normalizer.identity(anchor.href)) ?? byHref.get(anchor.getAttribute('href'));
-    // An unflagged entry had its broken mark lifted and has nothing to show.
-    if (!entry || entry.status === UNFLAGGED) {
-      continue;
+    const entry = entryFor(anchor.href, anchor.getAttribute('href'));
+    if (entry) {
+      paintEntry(anchor, entry, false);
     }
-    const status = describeEntry(entry);
-    const hash = entry.hash ?? entry.href;
-    const result = {
-      test: status.test,
-      element: anchor,
-      type: status.type,
-      content: buildContent(entry, status.test),
-      dismiss: Utils.prepareDismissal(`link${hash}`),
-      data: { hash, href: entry.href, status: entry.status, redirectsTo: entry.redirectsTo },
-      brokenLink: entry,
-    };
-    if (entry.dismissed) {
-      result.dismissalStatus = entry.dismissed;
+  }
+  for (const source of embedSources()) {
+    const element = embedTarget(source);
+    const entry = element && entryFor(source.src, source.getAttribute('src'));
+    if (entry) {
+      paintEntry(element, entry, true);
     }
-    if (status.type === 'linkManual' && !showsLinkCheck(entry.status)) {
-      result.visualizerOnly = true;
-    }
-    State.results.push(result);
   }
 }
 

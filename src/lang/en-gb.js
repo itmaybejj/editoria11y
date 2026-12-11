@@ -33,6 +33,7 @@ const britishTips = {
 	HEADING_SKIPPED_LEVEL: `<p>This heading skipped from <code>level %(prevLevel)</code> to <code>level %(level)</code>. From a screen reader, this sounds like content is missing.</p><p>${why.fix}Adjust levels to form an accurate outline, without gaps.</p>${why.headings}`,
 	HEADING_UNPRONOUNCEABLE: `<p>Empty headings create confusing gaps in the page outline.</p><p>${why.fix}Add human-readable text to this heading, or convert it to a paragraph.</p>${why.headings}`,
 	QA_BLOCKQUOTE: `<p><strong>Suspiciously short quotation:</strong> <i>%(TEXT)</i></p><p>${why.fix}If this is a heading and not a quotation, tag it as a heading so it appears in the page outline.</p>${why.headings}`,
+	QA_NO_SUBHEADINGS: `<p>This text runs for %(WORDS) words without a heading. Long blocks of text are hard to skim, for visitors and for search engines.</p><p>${why.fix}Add a subheading at least every %(MAX) words, where the topic changes.</p>${why.headings}`,
 };
 
 const britishInterfaceStrings = {
