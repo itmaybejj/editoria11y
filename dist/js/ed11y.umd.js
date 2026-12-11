@@ -1541,6 +1541,10 @@
     }
     return { valid: /^[a-z]{2,3}(-[a-z]{4})?(-[a-z]{2,4})?$/i.test(norm) };
   }
+  function svgDrawsNothing(svg) {
+    const { width, height } = svg.getBoundingClientRect();
+    return width === 0 || height === 0 || !svg.querySelector(":scope > :not(defs, symbol, title, desc, style, script, metadata)");
+  }
   const wrapPseudoContent = (element, string) => {
     const getAltText = (content) => {
       if (content === "none") {
@@ -1768,6 +1772,7 @@
       }
       contrastAttrSelector = base.join(",");
     }
+    const matchesContrastExclusion = ($el) => $el.matches(contrastAttrSelector);
     let _pageTextComputed = false;
     let _pageTextValue = null;
     let _readabilityComputed = false;
@@ -1969,7 +1974,7 @@
         if (nestedSources && $el.matches(nestedSources)) Found.NestedComponents.push($el);
         if (!contrastExcludedTags.has(tag)) {
           if (!getCachedClosest($el, contrastAncestorSelector)) {
-            if (!contrastAttrSelector || !$el.matches(contrastAttrSelector)) {
+            if (!matchesContrastExclusion($el)) {
               Found.Contrast.push($el);
             }
           }
@@ -2064,7 +2069,7 @@
         }
         if (!contrastExcludedTags.has(tag)) {
           if (!getCachedClosest($el, contrastAncestorSelector)) {
-            if (!contrastAttrSelector || !$el.matches(contrastAttrSelector)) {
+            if (!matchesContrastExclusion($el)) {
               Found.Contrast.push($el);
             }
           }
@@ -2095,6 +2100,7 @@
     return {
       initializeElements,
       initializeFilterElements,
+      matchesContrastExclusion,
       Found,
       initializeAnnotations,
       Annotations
@@ -3750,7 +3756,7 @@ ${this.error.stack}
           if (ariaLabelledBy) {
             const ids = ariaLabelledBy.trim().split(/\s+/);
             if (ids.length === 1) {
-              const target = find(`#${ids[0]}`, "root")?.[0];
+              const target = find(`#${CSS.escape(ids[0])}`, "root")?.[0];
               if (target && !isElementHidden(target)) return;
             }
           }
@@ -4527,7 +4533,7 @@ ${this.error.stack}
     return color.map((value, index) => {
       if (index < 3) {
         const newValue = Math.ceil(value + (255 - value) * amount);
-        return newValue >= 255 ? 255 : newValue;
+        return Math.min(newValue, 255);
       }
       return value;
     });
@@ -4536,7 +4542,7 @@ ${this.error.stack}
     return color.map((value, index) => {
       if (index < 3) {
         const newValue = Math.floor(value * (1 - amount));
-        return newValue <= 0 ? 0 : newValue;
+        return Math.max(0, newValue);
       }
       return value;
     });
@@ -4866,6 +4872,7 @@ ${this.error.stack}
       }
     }
     Elements.Found.Svg.forEach(($el) => {
+      if (Elements.matchesContrastExclusion($el) || svgDrawsNothing($el)) return;
       const generalWarning = { $el, type: "svg-warning" };
       const background = getBackground($el, Constants.Global.shadowDetection);
       const hasBackground = background !== "unsupported" && background.type !== "image";
@@ -4959,6 +4966,7 @@ ${this.error.stack}
     });
     Elements.Found.Inputs.forEach(($el) => {
       if ($el.placeholder && $el.placeholder.length !== 0) {
+        if (Elements.matchesContrastExclusion($el)) return;
         const placeholder = getCachedStyle($el, "::placeholder");
         const pColor = convertToRGBA(placeholder.getPropertyValue("color"));
         const pSize = parseFloat(placeholder.fontSize);
@@ -5386,12 +5394,8 @@ ${this.error.stack}
           "graphics-symbol"
         ].map((role) => `[role="${role}"]`)
       ].join(", ");
-      const drawsNothing = (svg) => {
-        const { width, height } = svg.getBoundingClientRect();
-        return width === 0 || height === 0 || !svg.querySelector(":scope > :not(defs, symbol, title, desc, style, script, metadata)");
-      };
       Elements.Found.Svg.forEach((element) => {
-        if (isPresentational(element) || hasAriaHiddenAncestor(element) || isElementHidden(element) || getCachedClosest(element.parentElement, svgContainerSelector) || drawsNothing(element) || computeAccessibleName(element).trim()) {
+        if (isPresentational(element) || hasAriaHiddenAncestor(element) || isElementHidden(element) || getCachedClosest(element.parentElement, svgContainerSelector) || svgDrawsNothing(element) || computeAccessibleName(element).trim()) {
           return;
         }
         pushResult$1({
