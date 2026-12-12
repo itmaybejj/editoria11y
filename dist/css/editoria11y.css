@@ -962,6 +962,10 @@ button.ed11y-jump:hover .toggle-count {
   width: .9em;
 }
 
+.ed11y-result-wrapper .toggle.ed11y-link svg {
+  margin-top: .2em;
+}
+
 :host(ed11y-element-result.ed11y-preload) button {
   width: 4em;
   height: 4em;
