@@ -512,22 +512,25 @@ export function resumeObservers() {
 }
 
 export function checkRunPrevent() {
+  // Asked again after every change while prevented: only warn the first time.
+  const warn = !UI.prevented;
   let preventCheck = State.option.preventCheckingIfPresent
     ? document.querySelector(State.option.preventCheckingIfPresent)
     : false;
-  if (preventCheck) {
+  if (preventCheck && warn) {
     console.warn(
       `Editoria11y is disabled because an element matched the "preventCheckingIfPresent" parameter:  "${State.option.preventCheckingIfPresent}"`,
     );
   } else if (!preventCheck && !!State.option.preventCheckingIfAbsent) {
     preventCheck = document.querySelector(`:is(${State.option.preventCheckingIfAbsent})`) === null;
-    if (preventCheck) {
+    if (preventCheck && warn) {
       console.warn(
         `Editoria11y is disabled because no elements matched the "preventCheckingIfAbsent" parameter: "${State.option.preventCheckingIfAbsent}"`,
       );
     }
   }
-  return preventCheck;
+  UI.prevented = !!preventCheck;
+  return UI.prevented;
 }
 
 export function createDismissalKey(string) {
