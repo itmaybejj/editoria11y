@@ -1578,6 +1578,11 @@ function startRun() {
 
   if (checkRunPrevent()) {
     disable();
+    // Redraw everything once checking is allowed again. Changes are still
+    // watched for that; incrementalCheck stops there until it is.
+    UI.forceFullCheck = true;
+    resumeObservers();
+    return false;
   }
   // Set here rather than trusting every caller: dismissals and hardRefresh
   // call reset(), which clears it, right before calling checkAll.
@@ -1755,6 +1760,9 @@ export function incrementalCheck() {
       return;
     }
     if (!UI.interaction && !UI.forceFullCheck) {
+      return;
+    }
+    if (UI.prevented && checkRunPrevent()) {
       return;
     }
     UI.interaction = false;

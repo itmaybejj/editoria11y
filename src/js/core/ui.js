@@ -76,6 +76,8 @@ export const UI = {
   once: false,
   bodyStyle: false,
   disabled: false,
+  // Whether preventCheckingIfPresent or preventCheckingIfAbsent applied at the last look.
+  prevented: false,
   onLoad: true,
   showPanel: false,
   showDismissed: false,
