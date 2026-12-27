@@ -80,26 +80,27 @@ test.describe('Links with the same text', () => {
     }
   });
 
-  test('lists each address once, without protocol or trailing slash', async ({ page }) => {
+  test('lists each address once, without protocol or trailing slash, the flagged one first', async ({ page }) => {
     await gotoPainted(page, PAGE);
     await openTip(page, 'survey');
     const group = await readGroup(page);
+    // Page order, starting at the flagged link and wrapping around.
     expect(group.urls).toEqual([
-      expect.stringMatching(/^127\.0\.0\.1:\d+\/zh-hant\/node\/1$/),
       'www.example.com/survey',
       'example.com/survey',
+      expect.stringMatching(/^127\.0\.0\.1:\d+\/zh-hant\/node\/1$/),
     ]);
-    expect(group.hrefs[1], 'the link keeps its real address').toBe('https://www.example.com/survey/');
+    expect(group.hrefs[0], 'the link keeps its real address').toBe('https://www.example.com/survey/');
     expect(group.current).toBe('www.example.com/survey');
   });
 
-  test('puts the list between the link text and the advice', async ({ page }) => {
+  test('puts the list after the link text and the advice', async ({ page }) => {
     await gotoPainted(page, PAGE);
     await openTip(page, 'survey');
     const order = await page.evaluate((sel) => {
       const message = document.querySelector(sel).shadowRoot.querySelector('.message');
       const text = message.textContent;
-      return ['Link text:', 'Linked URLs:', 'To fix'].map((part) => text.indexOf(part));
+      return ['Shared link text:', 'To fix', 'URLs:'].map((part) => text.indexOf(part));
     }, OPEN_TIP);
     expect(order[0]).toBeGreaterThan(-1);
     expect(order[1]).toBeGreaterThan(order[0]);
@@ -110,7 +111,7 @@ test.describe('Links with the same text', () => {
     await gotoPainted(page, PAGE);
     await openTip(page, 'contact-mail');
     const group = await readGroup(page);
-    expect(group.urls).toEqual(['example.com/contact', 'mailto:office@example.com']);
+    expect(group.urls).toEqual(['mailto:office@example.com', 'example.com/contact']);
     expect(group.hrefs).toEqual(['https://example.com/contact']);
   });
 
@@ -133,7 +134,7 @@ test.describe('Links with the same text', () => {
   test('steps through the group and wraps around', async ({ page }) => {
     await gotoPainted(page, PAGE);
     await openTip(page, 'survey');
-    expect((await readGroup(page)).count).toBe('2 / 3');
+    expect((await readGroup(page)).count).toBe('1 / 3');
 
     const steps = [];
     for (let i = 0; i < 3; i++) {
@@ -142,9 +143,9 @@ test.describe('Links with the same text', () => {
       steps.push([strong.join(), count, current.replace(/^127\.0\.0\.1:\d+/, '')]);
     }
     expect(steps).toEqual([
-      ['survey-again', '3 / 3', 'example.com/survey'],
-      ['switcher', '1 / 3', '/zh-hant/node/1'],
-      ['survey', '2 / 3', 'www.example.com/survey'],
+      ['survey-again', '2 / 3', 'example.com/survey'],
+      ['switcher', '3 / 3', '/zh-hant/node/1'],
+      ['survey', '1 / 3', 'www.example.com/survey'],
     ]);
   });
 
@@ -207,7 +208,7 @@ test.describe('Links with the same text', () => {
     await openTip(page, 'report-again');
     const group = await readGroup(page);
     expect(group.urls, 'no URL list unless all are links').toEqual([]);
-    expect(group.count).toBe('2 / 2');
+    expect(group.count).toBe('1 / 2');
   });
 });
 

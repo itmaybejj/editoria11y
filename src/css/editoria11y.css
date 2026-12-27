@@ -1057,10 +1057,6 @@ ed11y-element-result[data-ed11y-open="true"] {
 				inset 0 0 0 4px #444,
 				inset 0 0 0 6px var(--ed11y-warning, #fad859);
 
-			&::before {
-				content: "?";
-			}
-
 			&:hover,
 			&[aria-expanded="true"] {
 				border: 2px solid var(--ed11y-primary, #276499);
@@ -1070,6 +1066,10 @@ ed11y-element-result[data-ed11y-open="true"] {
 					inset 0 0 0 4px #444,
 					inset 0 0 0 6px var(--ed11y-warning, #fad859);
 			}
+		}
+
+		&.question::before {
+			content: "?";
 		}
 
 		/* Link-check and SEO results: icon instead of a glyph. Colors come

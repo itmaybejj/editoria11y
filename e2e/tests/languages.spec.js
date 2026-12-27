@@ -3,35 +3,15 @@
 // placeholders by position, so a missing one shows up here as literal text.
 import { readdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { gotoPainted } from './helpers.js';
+import { gotoPainted, useLanguage } from './helpers.js';
 
 const langDir = new URL('../../dist/js/lang/', import.meta.url);
 const langs = readdirSync(langDir)
   .filter((file) => file.endsWith('.umd.js'))
   .map((file) => file.replace(/\.umd\.js$/, ''));
 
-// Same naming rule as the UMD builds in scripts/build.js.
-const globalName = (code) => `Ed11yLang${code.charAt(0).toUpperCase()}${code.slice(1)}`;
-
 // Titles that must be written in the language's own script.
 const scripts = { ar: /\p{Script=Arabic}/u };
-
-/** Serves all_tests.htm with the given language bundle in place of English. */
-async function useLanguage(page, code) {
-  await page.route('**/tests/all_tests.htm', async (route) => {
-    const response = await route.fetch();
-    const original = await response.text();
-    const loader = '<script src="../dist/js/ed11y.umd.js"></script>';
-    const option = 'lang: Ed11yLangEn.lang,';
-    if (!original.includes(loader) || !original.includes(option)) {
-      throw new Error('all_tests.htm no longer loads Editoria11y the way this spec expects');
-    }
-    const body = original
-      .replace(loader, `${loader}\n<script src="../dist/js/lang/${code}.umd.js"></script>`)
-      .replace(option, `lang: window['${globalName(code)}'].lang,`);
-    await route.fulfill({ response, body });
-  });
-}
 
 /** Summarizes the tip each result displays. */
 function readResults() {

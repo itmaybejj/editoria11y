@@ -248,7 +248,7 @@
       "deferred": false
     },
     "LINK_IDENTICAL_NAME": {
-      "title": "Links with the same text link to different pages",
+      "title": "Links with the same name go to different URLs",
       "deferred": false
     },
     "LINK_IMAGE_ALT": {

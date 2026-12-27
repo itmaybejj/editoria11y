@@ -56,10 +56,12 @@ const buildUrlList = (elements) => {
   return list;
 };
 
-// Points the tip's list and count at one element of the group.
-const describe = (section, elements, index) => {
+// Points the tip's list and count at one element of the group. The count
+// starts at the flagged element (`start`), as the list and stepping do.
+const describe = (section, elements, index, start) => {
   const url = displayUrl(linkUrl(elements[index]));
-  section.querySelector('.ed11y-related-count').textContent = `${index + 1} / ${elements.length}`;
+  const position = ((index - start + elements.length) % elements.length) + 1;
+  section.querySelector('.ed11y-related-count').textContent = `${position} / ${elements.length}`;
   let isListed = false;
   section.querySelectorAll('.ed11y-related-urls li').forEach((item) => {
     if (item.dataset.url === url) {
@@ -93,8 +95,11 @@ export function drawRelated(result, content) {
     section.classList.add('ed11y-related');
     content.append(section);
   }
+  const start = startIndex(result, elements);
   if (elements.every(linkUrl)) {
-    section.append(buildUrlList(elements));
+    // The flagged element's address is listed first; the rest follow in the
+    // order "Highlight next" visits them.
+    section.append(buildUrlList([...elements.slice(start), ...elements.slice(0, start)]));
   }
 
   const step = document.createElement('p');
@@ -111,7 +116,7 @@ export function drawRelated(result, content) {
   step.append(button, status);
   section.append(step);
 
-  describe(section, elements, startIndex(result, elements));
+  describe(section, elements, start, start);
 }
 
 const ringFor = (result) => (isWarningStyled(result) ? 'ed11y-ring-yellow' : 'ed11y-ring-red');
@@ -161,7 +166,10 @@ export function hideRelated() {
   resetClass([RELATED_RING, ringFor(group.result)]);
   // A tip that opens again starts from its own element.
   const section = group.tip.shadowRoot?.querySelector('.ed11y-related');
-  if (section) describe(section, group.elements, startIndex(group.result, group.elements));
+  if (section) {
+    const start = startIndex(group.result, group.elements);
+    describe(section, group.elements, start, start);
+  }
   group = null;
 }
 
@@ -198,7 +206,8 @@ export function highlightNext() {
   const el = elements[index];
   group.current = el;
   paint();
-  describe(tip.shadowRoot.querySelector('.ed11y-related'), elements, index);
+  const start = startIndex(result, elements);
+  describe(tip.shadowRoot.querySelector('.ed11y-related'), elements, index, start);
 
   for (
     let details = el.closest('details:not([open])');
@@ -220,7 +229,7 @@ export function highlightNext() {
     target.classList.add('ed11y-hidden-highlight');
   }
   // Back at the flagged element, the tip hangs from its button again.
-  group.anchor = index === startIndex(result, elements) ? null : target;
+  group.anchor = index === start ? null : target;
   const scrollTarget = group.anchor ?? (UI.inlineAlerts ? result.toggle : result.element);
   if (scrollTarget) scrollWithRoom(scrollTarget, tip, isShown);
   UI.scrollPending = 2;

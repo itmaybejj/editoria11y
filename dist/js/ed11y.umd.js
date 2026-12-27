@@ -1,6 +1,6 @@
 /*!
 			* Editoria11y accessibility checker
-			* @version 3.0.4-1226
+			* @version 3.0.4-1227
 			* @author John Jameson
 			* @license GPLv2
 			* @copyright © 2026 Princeton University.
@@ -2129,7 +2129,7 @@
       });
     }
   }
-  const version = "3.0.4-1226";
+  const version = "3.0.4-1227";
   const sprite = {
     alts: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M160 80l352 0c9 0 16 7 16 16l0 224c0 8.8-7.2 16-16 16l-21 0L388 179c-4-7-12-11-20-11s-16 4-20 11l-52 80-12-17c-5-6-12-10-19-10s-15 4-19 10L176 336 160 336c-9 0-16-7-16-16l0-224c0-9 7-16 16-16zM96 96l0 224c0 35 29 64 64 64l352 0c35 0 64-29 64-64l0-224c0-35-29-64-64-64L160 32c-35 0-64 29-64 64zM48 120c0-13-11-24-24-24S0 107 0 120L0 344c0 75 61 136 136 136l320 0c13 0 24-11 24-24s-11-24-24-24l-320 0c-49 0-88-39-88-88l0-224zm208 24a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg>',
     close: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M343 151c13-13 13-33 0-46s-33-13-45 0L192 211 87 105c-13-13-33-13-45 0s-13 33 0 45L147 256 41 361c-13 13-13 33 0 45s33 13 45 0L192 301 297 407c13 13 33 13 45 0s13-33 0-45L237 256 343 151z"></path></svg>',
@@ -6635,6 +6635,7 @@ ${this.error.stack}
   };
   const isLinkResult = (result) => typeof result?.type === "string" && Object.hasOwn(linkTypes, result.type);
   const isWarningStyled = (result) => result?.type !== "error" && linkTypes[result?.type]?.severity !== "error";
+  const isQuestion = (title) => /[?？]|[;\u037E]\s*$/.test(title ?? "");
   const isManualLink = (result) => result?.type === "linkManual";
   let seoSource = null;
   let seoTests = new Set(defaults.seoChecks);
@@ -7424,6 +7425,10 @@ ${this.error.stack}
     const hadIcon = toggle.classList.contains("ed11y-link") || toggle.classList.contains("ed11y-seo");
     toggle.classList.remove(...iconClasses);
     toggle.classList.toggle("dismissable", isWarningStyled(result) && !dismissed);
+    toggle.classList.toggle(
+      "question",
+      isWarningStyled(result) && !dismissed && isQuestion(Lang.testNames[result.test])
+    );
     const severityLabel = () => result.type !== "error" ? Lang._("WARNING") : Lang._("ERROR");
     if (isLinkResult(result)) {
       const linkType = linkTypes[result.type];
@@ -8001,9 +8006,10 @@ ${this.error.stack}
     }
     return list;
   };
-  const describe = (section, elements2, index) => {
+  const describe = (section, elements2, index, start) => {
     const url2 = displayUrl(linkUrl(elements2[index]));
-    section.querySelector(".ed11y-related-count").textContent = `${index + 1} / ${elements2.length}`;
+    const position = (index - start + elements2.length) % elements2.length + 1;
+    section.querySelector(".ed11y-related-count").textContent = `${position} / ${elements2.length}`;
     let isListed = false;
     section.querySelectorAll(".ed11y-related-urls li").forEach((item) => {
       if (item.dataset.url === url2) {
@@ -8028,8 +8034,9 @@ ${this.error.stack}
       section.classList.add("ed11y-related");
       content.append(section);
     }
+    const start = startIndex(result, elements2);
     if (elements2.every(linkUrl)) {
-      section.append(buildUrlList(elements2));
+      section.append(buildUrlList([...elements2.slice(start), ...elements2.slice(0, start)]));
     }
     const step = document.createElement("p");
     step.classList.add("ed11y-related-step");
@@ -8043,7 +8050,7 @@ ${this.error.stack}
     status.innerHTML = '<span class="ed11y-related-count"></span> <span class="ed11y-related-status visually-hidden"></span>';
     step.append(button, status);
     section.append(step);
-    describe(section, elements2, startIndex(result, elements2));
+    describe(section, elements2, start, start);
   }
   const ringFor = (result) => isWarningStyled(result) ? "ed11y-ring-yellow" : "ed11y-ring-red";
   const paint = () => {
@@ -8084,7 +8091,10 @@ ${this.error.stack}
     });
     resetClass([RELATED_RING, ringFor(group.result)]);
     const section = group.tip.shadowRoot?.querySelector(".ed11y-related");
-    if (section) describe(section, group.elements, startIndex(group.result, group.elements));
+    if (section) {
+      const start = startIndex(group.result, group.elements);
+      describe(section, group.elements, start, start);
+    }
     group = null;
   }
   function alignRelated() {
@@ -8112,7 +8122,8 @@ ${this.error.stack}
     const el = elements2[index];
     group.current = el;
     paint();
-    describe(tip.shadowRoot.querySelector(".ed11y-related"), elements2, index);
+    const start = startIndex(result, elements2);
+    describe(tip.shadowRoot.querySelector(".ed11y-related"), elements2, index, start);
     for (let details = el.closest("details:not([open])"); details; details = details.parentElement?.closest("details:not([open])")) {
       if (!el.closest("summary") || el.closest("summary").parentElement !== details) {
         details.open = true;
@@ -8124,7 +8135,7 @@ ${this.error.stack}
     if (!isShown && target && UI.inlineAlerts) {
       target.classList.add("ed11y-hidden-highlight");
     }
-    group.anchor = index === startIndex(result, elements2) ? null : target;
+    group.anchor = index === start ? null : target;
     const scrollTarget = group.anchor ?? (UI.inlineAlerts ? result.toggle : result.element);
     if (scrollTarget) scrollWithRoom(scrollTarget, tip, isShown);
     UI.scrollPending = 2;
@@ -11153,7 +11164,7 @@ ${this.error.stack}
     LINK_EMPTY_NO_LABEL: "This link needs a label",
     LINK_UNPRONOUNCEABLE: "This link is unpronounceable",
     LINK_FILE_EXT: "Link points to a file without warning",
-    LINK_IDENTICAL_NAME: "Links with the same text link to different pages",
+    LINK_IDENTICAL_NAME: "Links with the same name go to different URLs",
     LINK_IMAGE_ALT: "Does this alt text describe the link or the image?",
     LINK_IMAGE_ALT_AND_TEXT: "Does this alt text make sense as part of this link?",
     LINK_IMAGE_LONG_ALT: "Can this linked alt text be shorter?",
@@ -11300,7 +11311,7 @@ ${this.error.stack}
     LINK_EMPTY_NO_LABEL: `<p>${why.fix}Add text describing its destination, or delete it if it is just a typo like a linked space character.</p><div class="why"><p>Tip: screen readers cannot describe empty links. They either fall silent ("Link, [...awkward pause where the link title should be...]"), or read the URL: "Link, H-T-T-P-S forward-slash forward-slash example dot com."</p><p>Note that linked space characters can be hard to delete in some content editors; it is sometimes necessary to delete "across the gap" by removing and retyping the words on both sides of a linked space.</p></div>`,
     LINK_UNPRONOUNCEABLE: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Add text or a title describing its destination, or delete it if it is just a typo or linked space character.</p><div class="why"><p>Tip: screen readers cannot describe links that only contain spaces or symbols. They either fall silent ("Link, [...awkward pause where the link title should be...]"), or read the name of the symbol.</p></div>`,
     LINK_FILE_EXT: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>This link points to a PDF or downloadable file (e.g. MP3, Zip, Word Doc) without warning.</p><p>${why.fix}Use text or an icon to <a href="https://itmaybejj.github.io/linkpurpose/">indicate the file type</a> within the link text.</p><p class="why">For large files, consider including the file size. For example: "Executive Report (PDF, 3MB)"</p>`,
-    LINK_IDENTICAL_NAME: `<p><strong>Shared link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Name links clearly. The destination page title is usually ideal.</p><div class="why"><p><strong>Affected URLs:</strong></p><div class="ed11y-related"></div></div>`,
+    LINK_IDENTICAL_NAME: `<p><strong>Shared link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Use the destination's title or heading.</p><div class="why"><p><strong>URLs:</strong></p><div class="ed11y-related"></div></div>`,
     LINK_IMAGE_ALT: `<p><strong>Alt text:</strong> <i>%(ALT_TEXT)</i></p><p>${why.fix}Use the title of the link destination as alt text for linked images.</p>${why.imageLinks}`,
     LINK_IMAGE_ALT_AND_TEXT: `<p><strong>Alt text:</strong> <i>%(ALT_TEXT)</i></p><p><strong>Link text including alt text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Modify or remove the alt text if it is adding irrelevant or redundant information.</p>${why.imageLinks}`,
     LINK_IMAGE_LONG_ALT: `<p>This alt text is %(altLength) characters long: <i class="ed11y-small">%(ALT_TEXT)</i></p><p>${why.fix}Use the title of the link destination as alt text for linked images.</p><div class="why"><p>Screen reader users often hear a list of links on the page out of context. Since the alt text of a linked image becomes the link's title in this list, it should <a href="https://webaim.org/techniques/hypertext/link_text#alt_link">describe the link's destination</a>, not the image's contents.</p></div>`,
