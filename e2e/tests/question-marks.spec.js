@@ -3,8 +3,8 @@ import { expect, test } from '@playwright/test';
 import { gotoPainted, useLanguage } from './helpers.js';
 
 // How each language ends a question. Japanese uses a full-width question mark,
-// Greek a semicolon.
-const questionMarks = { en: '?', ja: '？', el: ';' };
+// Greek a semicolon, and Arabic a mirrored question mark.
+const questionMarks = { en: '?', ja: '？', el: ';', ar: '\u061F' };
 
 for (const [code, questionMark] of Object.entries(questionMarks)) {
   test(`only warnings with a question title get the question class in ${code}`, async ({

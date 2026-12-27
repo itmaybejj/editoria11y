@@ -43,10 +43,10 @@ export const isWarningStyled = (result) =>
   result?.type !== 'error' && linkTypes[result?.type]?.severity !== 'error';
 
 // Whether a test title is phrased as a question, in any bundled language;
-// warnings with one get a "?" glyph. Greek uses a semicolon as its question
-// mark, so that one only counts at the end. Always returns a boolean, as
+// warnings with one get a "?" glyph. U+061F is the Arabic question mark. Greek
+// uses a semicolon, so that one only counts at the end. Always returns a boolean, as
 // classList.toggle() treats an undefined force argument as "flip the class".
-export const isQuestion = (title) => /[?？]|[;\u037E]\s*$/.test(title ?? '');
+export const isQuestion = (title) => /[?？\u061F]|[;\u037E]\s*$/.test(title ?? '');
 
 export const isManualLink = (result) => result?.type === 'linkManual';
 

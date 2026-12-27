@@ -34,6 +34,7 @@ import {
   checkEditableIntersects,
   closestScrollable,
   focusLoop,
+  fixedRootOf,
   frameFor,
   resolveAlertAttachTo,
   scrollBoundsFor,
@@ -436,8 +437,7 @@ export function buildJumpList() {
     }
     top = top + window.scrollY;
     if (State.option.fixedRoots) {
-      const root = State.results[i].element.closest('[data-ed11y-root]');
-      State.results[i].fixedRoot = root ? root.dataset.ed11yRoot : false;
+      State.results[i].fixedRoot = fixedRootOf(State.results[i].element);
     }
     State.results[i].scrollableParent = closestScrollable(State.results[i].element);
     if (State.results[i].scrollableParent) {
@@ -560,13 +560,13 @@ export function createHighlight() {
 // scroll position and any fixed-root frame offset. Shared between show-time
 // (editableHighlighter) and reposition-time (alignHighlights) so the two
 // paths can't disagree on geometry.
-export function positionHighlight(el, target, result) {
+export function positionHighlight(el, target) {
   let targetOffset = target.getBoundingClientRect();
   if (!visible(target)) {
     const visibleParent = firstVisibleParent(target);
     if (visibleParent) targetOffset = visibleParent.getBoundingClientRect();
   }
-  const frame = frameFor(result.fixedRoot);
+  const frame = frameFor(fixedRootOf(target));
   const scale = frame.scale || 1;
   const origin = alertOrigin();
   el.style.setProperty('width', `${targetOffset.width * scale + 6}px`);
@@ -622,7 +622,7 @@ export function editableHighlighter(resultID, show, firstVisible) {
   // set, so the first alignHighlights was a no-op and the highlight flashed
   // at (0,0) until alignTip's RAF fired. See docs/race-condition-plan.md.
   updateFixedRootPositions();
-  positionHighlight(el, entry.highlightTarget, result);
+  positionHighlight(el, entry.highlightTarget);
   el.style.setProperty('opacity', '1');
 }
 
@@ -925,11 +925,15 @@ export function alignTip(button, toolTip, recheck = 0, reveal = false) {
   let buttonLeft = buttonOffset.left + leftAdd;
   let buttonTop = buttonOffset.top + scrollTop;
 
-  // The tip may have stepped to another element of its group.
+  // The tip may have stepped to another element of its group, which can be in
+  // another frame or scrolling container.
   const anchor = relatedAnchor(toolTip);
+  const { fixedRoot, scrollableParent } = anchor
+    ? { fixedRoot: fixedRootOf(anchor), scrollableParent: closestScrollable(anchor) }
+    : (result ?? {}); // A delayed call can arrive after the results are cleared.
   if (anchor) {
     updateFixedRootPositions();
-    buttonOffset = toMainDocRect(anchor.getBoundingClientRect(), frameFor(result.fixedRoot));
+    buttonOffset = toMainDocRect(anchor.getBoundingClientRect(), frameFor(fixedRoot));
     // Below a link, but only a little way into a container.
     buttonSize = Math.min(buttonOffset.bottom - buttonOffset.top, 38);
     buttonLeft = buttonOffset.left + leftAdd;
@@ -941,10 +945,10 @@ export function alignTip(button, toolTip, recheck = 0, reveal = false) {
   let containBottom = window.innerHeight + scrollTop;
   let absoluteBottom = containBottom;
 
-  if (!UI.inlineAlerts && result.scrollableParent) {
+  if (!UI.inlineAlerts && scrollableParent) {
     // In main-document coordinates, like the button the tip hangs from.
     updateFixedRootPositions();
-    const bounds = scrollBoundsFor(result);
+    const bounds = scrollBoundsFor({ fixedRoot, scrollableParent });
     if (bounds.width > 0) {
       //buttonTop = buttonTop + result.scrollableParent.scrollTop;
       containLeft = Math.max(0, bounds.left);
@@ -952,7 +956,7 @@ export function alignTip(button, toolTip, recheck = 0, reveal = false) {
       containBottom = bounds.bottom + scrollTop;
       containTop = bounds.top + scrollTop;
       absoluteBottom =
-        bounds.top + result.scrollableParent.scrollHeight * (frameFor(result.fixedRoot).scale || 1);
+        bounds.top + scrollableParent.scrollHeight * (frameFor(fixedRoot).scale || 1);
     }
   } else if (
     !anchor &&
@@ -1146,7 +1150,7 @@ export function alignHighlights() {
   const entry = button.result.markEntry;
   if (!entry?.highlight?.parentElement) return;
   updateFixedRootPositions();
-  positionHighlight(entry.highlight, entry.highlightTarget || button.result.element, button.result);
+  positionHighlight(entry.highlight, entry.highlightTarget || button.result.element);
   alignRelated();
 }
 

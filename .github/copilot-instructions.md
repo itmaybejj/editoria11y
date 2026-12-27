@@ -4,7 +4,7 @@ Editoria11y is an inline accessibility checker built on the Sa11y library.
 
 ## Code reviews
 
-Focus code reviews on changes in `/src/js` and `/src/sa11y-js`, where the application and accessibility-checking logic live. Other folders primarily contain translations, tests, or distribution artifacts; review them when a change there is directly relevant, but do not treat them as the main review scope.
+Focus code reviews on changes in `/src/js` and `/src/sa11y-js`, where the application and accessibility-checking logic live. Other folders primarily contain translations, tests, or distribution artifacts; review them when a change there is directly relevant, but do not treat them as the main review scope. Do not review changes to the `/dist` or `/src/lang` or `/src/sa11y-lang` folders.
 
 ## Development
 

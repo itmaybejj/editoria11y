@@ -250,7 +250,7 @@ test.describe('Elements with the same ID', () => {
         .map((r) => r.element.textContent)
         .sort(),
     );
-    expect(found).toEqual(['Same text', 'Second', 'Shadow second', 'Third', 'Turtle '.repeat(40).trim(), 'Turtle diets']);
+    expect(found).toEqual(['Feed Walk', 'Same text', 'Second', 'Shadow second', 'Third', 'Turtle '.repeat(40).trim(), 'Turtle diets']);
   });
 
   test('outlines and steps through the group, first element included', async ({ page }) => {
@@ -275,6 +275,28 @@ test.describe('Elements with the same ID', () => {
       ['id-first', '3 / 3', 2],
       ['id-second', '1 / 3', 0],
     ]);
+    await closeTip(page);
+    await expect(page.locator('.ed11y-ring-red, .ed11y-ring-related')).toHaveCount(0);
+  });
+
+  test('starts at the flagged element when the alert is attached to an ancestor of several', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    await openIdTip(page, 'Feed Walk');
+    expect(await readIdGroup(page)).toEqual({
+      list: ['Walk', 'Feed'],
+      links: 0,
+      current: 0,
+      count: '1 / 2',
+      strong: ['id-button-second'],
+      dashed: ['id-button-first'],
+    });
+    await next(page);
+    const { strong, dashed, count } = await readIdGroup(page);
+    expect({ strong, dashed, count }).toEqual({
+      strong: ['id-button-first'],
+      dashed: ['id-button-second'],
+      count: '2 / 2',
+    });
     await closeTip(page);
     await expect(page.locator('.ed11y-ring-red, .ed11y-ring-related')).toHaveCount(0);
   });
@@ -369,5 +391,79 @@ test.describe('In editable content', () => {
 
     await closeTip(page);
     expect(await overlays(page)).toEqual([]);
+  });
+});
+
+test.describe('In several iframes', () => {
+  /**
+   * Where the links and the outlines are in the main document, and the tip's
+   * distance from the left of each link.
+   */
+  const layout = (page) =>
+    page.evaluate((sel) => {
+      const at = (left, top) => ({ left: Math.round(left), top: Math.round(top) });
+      const links = Object.fromEntries(
+        [...document.querySelectorAll('iframe')].map((frame) => {
+          const outer = frame.getBoundingClientRect();
+          const scale = outer.width / frame.offsetWidth;
+          const link = frame.contentDocument.querySelector('a').getBoundingClientRect();
+          return [
+            frame.id,
+            at(
+              outer.left + (frame.clientLeft + link.left) * scale,
+              outer.top + (frame.clientTop + link.top) * scale,
+            ),
+          ];
+        }),
+      );
+      // Outlines are drawn 3px outside their element.
+      const nameOf = (mark) => {
+        const box = mark.getBoundingClientRect();
+        return (
+          Object.keys(links).find(
+            (id) =>
+              Math.abs(links[id].left - 3 - box.left) < 2 && Math.abs(links[id].top - 3 - box.top) < 2,
+          ) ?? 'nothing'
+        );
+      };
+      const marks = [...document.querySelectorAll('ed11y-element-highlight')].filter(
+        (el) => el.style.opacity !== '0',
+      );
+      const isRelated = (el) => el.classList.contains('ed11y-related-mark');
+      const tip = document.querySelector(sel).shadowRoot.querySelector('.tip').getBoundingClientRect();
+      return {
+        strong: marks.filter((el) => !isRelated(el)).map(nameOf),
+        dashed: marks.filter(isRelated).map(nameOf),
+        tipFrom: Object.fromEntries(
+          Object.entries(links).map(([id, link]) => [id, Math.abs(tip.left - link.left)]),
+        ),
+      };
+    }, OPEN_TIP);
+
+  test('puts the outlines and the tip in the frame of each link', async ({ page }) => {
+    await gotoPainted(page, '/tests/related_frames.htm');
+    await page.evaluate(() => {
+      const result = Ed11y.State.results.find((r) => r.test === 'LINK_IDENTICAL_NAME');
+      result.toggle.shadowRoot.querySelector('.toggle').click();
+    });
+    await page.waitForSelector(OPEN_TIP, PRESENT);
+    await page.waitForTimeout(TIP_SETTLED);
+    expect(await layout(page)).toMatchObject({ strong: ['second'], dashed: ['first'] });
+
+    await next(page);
+    await expect
+      .poll(async () => {
+        const { strong, dashed } = await layout(page);
+        return { strong, dashed };
+      })
+      .toEqual({ strong: ['first'], dashed: ['second'] });
+    // There is room for it, so it is not pushed aside to fit the narrow
+    // scrolling container of the flagged link.
+    expect((await layout(page)).tipFrom.first).toBeLessThan(20);
+
+    await next(page);
+    await expect
+      .poll(async () => (await layout(page)).strong)
+      .toEqual(['second']);
   });
 });

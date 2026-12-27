@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Alerts about links in several iframes</title>
+	<link href="../dist/css/editoria11y.css" rel="stylesheet">
+	<style>
+		body { margin: 0; }
+		iframe { display: block; border: 5px solid #333; }
+		/* Zoomed, so that the frames differ in scale as well as position. */
+		#first { width: 600px; height: 200px; margin: 20px 0 0 650px; transform: scale(.8); transform-origin: 0 0; }
+		#second { width: 320px; height: 260px; margin: 40px 0 0 60px; }
+	</style>
+</head>
+<body>
+	<!-- Fixture for e2e/tests/related-links.spec.js: two links with the same
+	     text, one in each editable frame. The second is flagged, and is in a
+	     narrow scrolling container. -->
+	<iframe id="first" title="First editor" srcdoc='<!DOCTYPE html>
+<html lang="en"><head><title>First</title></head><body style="margin:30px">
+<div class="root" contenteditable="true"><p><a href="https://example.com/a">Turtle news</a></p></div>
+</body></html>'></iframe>
+	<iframe id="second" title="Second editor" srcdoc='<!DOCTYPE html>
+<html lang="en"><head><title>Second</title></head><body style="margin:10px">
+<div class="root" contenteditable="true"><div style="height:180px;overflow:auto">
+<p><a href="https://example.com/b">Turtle news</a></p><div style="height:600px"></div></div></div>
+</body></html>'></iframe>
+
+	<script src="../dist/js/ed11y.umd.js"></script>
+	<script src="../dist/js/lang/en.umd.js"></script>
+	<script>
+		// The frames have to load first.
+		window.addEventListener('load', () => {
+			const frames = [...document.querySelectorAll('iframe')];
+			new Ed11y.Ed11y({
+				alertMode: 'assertive',
+				lang: Ed11yLangEn.lang,
+				inlineAlerts: false,
+				fixedRoots: frames.map((frame) => frame.contentDocument.querySelector('.root')),
+				framePositioners: frames,
+				checks: { LINK_IDENTICAL_NAME: { dismissAll: true } },
+			});
+		});
+	</script>
+</body>
+</html>

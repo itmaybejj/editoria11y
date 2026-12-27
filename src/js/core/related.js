@@ -29,12 +29,10 @@ const relatedElements = (result) => {
   return elements.length > 1 ? elements : [];
 };
 
-// The flagged element may have been swapped for an ancestor (see countAlerts).
+// Not result.element, which may have been swapped for an ancestor of several
+// elements of the group (see countAlerts).
 const startIndex = (result, elements) =>
-  Math.max(
-    0,
-    elements.findIndex((el) => el === result.element || result.element?.contains(el)),
-  );
+  Math.max(0, elements.indexOf(result.flaggedElement ?? result.element));
 
 const linkUrl = (el) => (el.matches('a[href]') && typeof el.href === 'string' ? el.href : '');
 
@@ -156,6 +154,9 @@ const paint = () => {
   if (UI.inlineAlerts) {
     const ring = ringFor(result);
     resetClass(['ed11y-hidden-highlight']);
+    // An ancestor the alert is attached to would look like a second current
+    // element.
+    result.element.classList.remove(ring);
     elements.forEach((el) => {
       el.classList.toggle(ring, el === current);
       el.classList.toggle(RELATED_RING, el !== current);
@@ -205,7 +206,7 @@ export function hideRelated() {
 /** Moves the outlines drawn over editable content back onto their elements. */
 export function alignRelated() {
   group?.marks.forEach((mark, el) => {
-    positionHighlight(mark, el, group.result);
+    positionHighlight(mark, el);
   });
 }
 

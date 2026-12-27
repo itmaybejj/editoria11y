@@ -5607,6 +5607,7 @@ ${this.error.stack}
   }
   const ZERO_FRAME = { top: 0, left: 0, scale: 1 };
   const frameFor = (fixedRoot) => fixedRoot && UI.positionedFrames[fixedRoot] ? UI.positionedFrames[fixedRoot] : ZERO_FRAME;
+  const fixedRootOf = (el) => State.option.fixedRoots && el.closest("[data-ed11y-root]")?.dataset.ed11yRoot || false;
   function scrollBoundsFor(result) {
     const rect = result.scrollableParent.getBoundingClientRect();
     const frame = frameFor(result.fixedRoot);
@@ -6642,7 +6643,7 @@ ${this.error.stack}
   };
   const isLinkResult = (result) => typeof result?.type === "string" && Object.hasOwn(linkTypes, result.type);
   const isWarningStyled = (result) => result?.type !== "error" && linkTypes[result?.type]?.severity !== "error";
-  const isQuestion = (title) => /[?？]|[;\u037E]\s*$/.test(title ?? "");
+  const isQuestion = (title) => /[?？\u061F]|[;\u037E]\s*$/.test(title ?? "");
   const isManualLink = (result) => result?.type === "linkManual";
   let seoSource = null;
   let seoTests = new Set(defaults.seoChecks);
@@ -6775,6 +6776,7 @@ ${this.error.stack}
       if (!State.results[i].element) {
         State.results[i].element = Elements.Found.Everything[0] ?? document.body;
       }
+      State.results[i].flaggedElement ??= State.results[i].element;
       if (State.results[i].element.shadowRoot) {
         while (State.results[i].element.parentElement?.shadowRoot) {
           State.results[i].element = State.results[i].element.parentElement;
@@ -7988,10 +7990,7 @@ ${this.error.stack}
     const elements2 = Array.isArray(result?.relatedElements) ? result.relatedElements.filter((el) => el?.isConnected) : [];
     return elements2.length > 1 ? elements2 : [];
   };
-  const startIndex = (result, elements2) => Math.max(
-    0,
-    elements2.findIndex((el) => el === result.element || result.element?.contains(el))
-  );
+  const startIndex = (result, elements2) => Math.max(0, elements2.indexOf(result.flaggedElement ?? result.element));
   const linkUrl = (el) => el.matches("a[href]") && typeof el.href === "string" ? el.href : "";
   const displayUrl = (url2) => url2.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
   const displayText = (el) => truncateString(removeWhitespace(computeAccessibleName(el)), MAX_TEXT) || `<${el.localName}>`;
@@ -8079,6 +8078,7 @@ ${this.error.stack}
     if (UI.inlineAlerts) {
       const ring = ringFor(result);
       resetClass(["ed11y-hidden-highlight"]);
+      result.element.classList.remove(ring);
       elements2.forEach((el) => {
         el.classList.toggle(ring, el === current);
         el.classList.toggle(RELATED_RING, el !== current);
@@ -8120,7 +8120,7 @@ ${this.error.stack}
   }
   function alignRelated() {
     group?.marks.forEach((mark, el) => {
-      positionHighlight(mark, el, group.result);
+      positionHighlight(mark, el);
     });
   }
   const relatedAnchor = (tip) => group?.tip === tip ? group.anchor : null;
@@ -8454,8 +8454,7 @@ ${this.error.stack}
       }
       top = top + window.scrollY;
       if (State.option.fixedRoots) {
-        const root = State.results[i].element.closest("[data-ed11y-root]");
-        State.results[i].fixedRoot = root ? root.dataset.ed11yRoot : false;
+        State.results[i].fixedRoot = fixedRootOf(State.results[i].element);
       }
       State.results[i].scrollableParent = closestScrollable(State.results[i].element);
       if (State.results[i].scrollableParent) {
@@ -8542,13 +8541,13 @@ ${this.error.stack}
     alertContainer().appendChild(el);
     return el;
   }
-  function positionHighlight(el, target, result) {
+  function positionHighlight(el, target) {
     let targetOffset = target.getBoundingClientRect();
     if (!visible(target)) {
       const visibleParent = firstVisibleParent(target);
       if (visibleParent) targetOffset = visibleParent.getBoundingClientRect();
     }
-    const frame = frameFor(result.fixedRoot);
+    const frame = frameFor(fixedRootOf(target));
     const scale = frame.scale || 1;
     const origin = alertOrigin();
     el.style.setProperty("width", `${targetOffset.width * scale + 6}px`);
@@ -8581,7 +8580,7 @@ ${this.error.stack}
     }
     el.style.setProperty("box-shadow", outline);
     updateFixedRootPositions();
-    positionHighlight(el, entry.highlightTarget, result);
+    positionHighlight(el, entry.highlightTarget);
     el.style.setProperty("opacity", "1");
   }
   function transferFocus() {
@@ -8824,9 +8823,10 @@ ${this.error.stack}
     let buttonLeft = buttonOffset.left + leftAdd;
     let buttonTop = buttonOffset.top + scrollTop;
     const anchor = relatedAnchor(toolTip);
+    const { fixedRoot, scrollableParent } = anchor ? { fixedRoot: fixedRootOf(anchor), scrollableParent: closestScrollable(anchor) } : result ?? {};
     if (anchor) {
       updateFixedRootPositions();
-      buttonOffset = toMainDocRect(anchor.getBoundingClientRect(), frameFor(result.fixedRoot));
+      buttonOffset = toMainDocRect(anchor.getBoundingClientRect(), frameFor(fixedRoot));
       buttonSize = Math.min(buttonOffset.bottom - buttonOffset.top, 38);
       buttonLeft = buttonOffset.left + leftAdd;
       buttonTop = buttonOffset.top + scrollTop;
@@ -8835,15 +8835,15 @@ ${this.error.stack}
     let containLeft = 0;
     let containBottom = window.innerHeight + scrollTop;
     let absoluteBottom = containBottom;
-    if (!UI.inlineAlerts && result.scrollableParent) {
+    if (!UI.inlineAlerts && scrollableParent) {
       updateFixedRootPositions();
-      const bounds = scrollBoundsFor(result);
+      const bounds = scrollBoundsFor({ fixedRoot, scrollableParent });
       if (bounds.width > 0) {
         containLeft = Math.max(0, bounds.left);
         containWidth = Math.min(containWidth, bounds.width - 30);
         containBottom = bounds.bottom + scrollTop;
         containTop = bounds.top + scrollTop;
-        absoluteBottom = bounds.top + result.scrollableParent.scrollHeight * (frameFor(result.fixedRoot).scale || 1);
+        absoluteBottom = bounds.top + scrollableParent.scrollHeight * (frameFor(fixedRoot).scale || 1);
       }
     } else if (!anchor && (mark.dataset.ed11yHiddenResult === "true" || !(visible(mark) || buttonOffset.top === 0 && buttonOffset.left === 0))) {
       const theFirstVisibleParent = firstVisibleParent(mark.result.element);
@@ -8996,7 +8996,7 @@ ${this.error.stack}
     const entry = button.result.markEntry;
     if (!entry?.highlight?.parentElement) return;
     updateFixedRootPositions();
-    positionHighlight(entry.highlight, entry.highlightTarget || button.result.element, button.result);
+    positionHighlight(entry.highlight, entry.highlightTarget || button.result.element);
     alignRelated();
   }
   const slowIncremental = lagBounce(() => {
