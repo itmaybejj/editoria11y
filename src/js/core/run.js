@@ -34,9 +34,11 @@ import {
   checkEditableIntersects,
   closestScrollable,
   focusLoop,
+  fixedRootOf,
   frameFor,
   resolveAlertAttachTo,
   scrollBoundsFor,
+  toMainDocRect,
   updateFixedRootPositions,
 } from '../utils/align.js';
 import checkEmbeddedContent from '../../sa11y-js/rulesets/embedded-content';
@@ -59,6 +61,7 @@ import sprite from '../elements/sprite.js';
 import { checkCustomRuleset } from '../rulesets/custom-ruleset.js';
 import { applyLinkVerdict, checkBrokenLinks } from '../rulesets/broken-links.js';
 import { isVisualizerOnly, isWarningStyled, shouldDraw } from '../utils/result-types.js';
+import { alignRelated, hideRelated, relatedAnchor } from './related.js';
 import { UI } from './ui.js';
 import { State } from '../../sa11y-js/core/state.js';
 import { store } from '../../sa11y-js/utils/utils.js';
@@ -108,6 +111,7 @@ export function updatePanel() {
     // alert buttons are absolutely positioned inside UI.panelAttachTo. The
     // layouts are incompatible, so drop all adopted mark state when the
     // mode flips.
+    hideRelated();
     teardownAllMarks();
   }
 
@@ -116,6 +120,7 @@ export function updatePanel() {
     // Check for a change in the result counts.
     if (UI.forceFullCheck || newIncrementalResults()) {
       UI.forceFullCheck = false;
+      hideRelated();
       resetResults(true);
     } else {
       // Reconnect map
@@ -432,8 +437,7 @@ export function buildJumpList() {
     }
     top = top + window.scrollY;
     if (State.option.fixedRoots) {
-      const root = State.results[i].element.closest('[data-ed11y-root]');
-      State.results[i].fixedRoot = root ? root.dataset.ed11yRoot : false;
+      State.results[i].fixedRoot = fixedRootOf(State.results[i].element);
     }
     State.results[i].scrollableParent = closestScrollable(State.results[i].element);
     if (State.results[i].scrollableParent) {
@@ -540,17 +544,29 @@ export function dismissOne(dismissalType, test, dismissalKey, result = null) {
   dispatchDismissalUpdate(dismissalType, test, dismissalKey, result);
 }
 
+// An outline drawn over the page, for content that must not be changed.
+export function createHighlight() {
+  const el = document.createElement('ed11y-element-highlight');
+  el.classList.add('ed11y-element');
+  el.style.setProperty('position', 'absolute');
+  el.style.setProperty('pointer-events', 'none');
+  el.style.setProperty('z-index', 'calc(var(--ed11y-buttonZIndex, 9999) - 1)');
+  el.style.setProperty('border-radius', '3px');
+  alertContainer().appendChild(el);
+  return el;
+}
+
 // Size and position a highlight element around `target`, accounting for
 // scroll position and any fixed-root frame offset. Shared between show-time
 // (editableHighlighter) and reposition-time (alignHighlights) so the two
 // paths can't disagree on geometry.
-function positionHighlight(el, target, result) {
+export function positionHighlight(el, target) {
   let targetOffset = target.getBoundingClientRect();
   if (!visible(target)) {
     const visibleParent = firstVisibleParent(target);
     if (visibleParent) targetOffset = visibleParent.getBoundingClientRect();
   }
-  const frame = frameFor(result.fixedRoot);
+  const frame = frameFor(fixedRootOf(target));
   const scale = frame.scale || 1;
   const origin = alertOrigin();
   el.style.setProperty('width', `${targetOffset.width * scale + 6}px`);
@@ -582,11 +598,7 @@ export function editableHighlighter(resultID, show, firstVisible) {
   let el = entry.highlight;
   if (!el?.isConnected) {
     el?.remove();
-    el = document.createElement('ed11y-element-highlight');
-    el.classList.add('ed11y-element');
-    el.style.setProperty('position', 'absolute');
-    el.style.setProperty('pointer-events', 'none');
-    alertContainer().appendChild(el);
+    el = createHighlight();
     entry.highlight = el;
   }
 
@@ -603,7 +615,6 @@ export function editableHighlighter(resultID, show, firstVisible) {
       '0 0 0 1px #fff, inset 0 0 0 2px var(--ed11y-warning, #fad859), 0 0 0 3px var(--ed11y-warning, #fad859), 0 0 0 4px var(--ed11y-primary)';
   }
   el.style.setProperty('box-shadow', outline);
-  el.style.setProperty('border-radius', '3px');
 
   // Position synchronously before revealing. Previously this set top/left to
   // 0 then called alignHighlights, which only repositions the open tip's
@@ -611,7 +622,7 @@ export function editableHighlighter(resultID, show, firstVisible) {
   // set, so the first alignHighlights was a no-op and the highlight flashed
   // at (0,0) until alignTip's RAF fired. See docs/race-condition-plan.md.
   updateFixedRootPositions();
-  positionHighlight(el, entry.highlightTarget, result);
+  positionHighlight(el, entry.highlightTarget);
   el.style.setProperty('opacity', '1');
 }
 
@@ -914,15 +925,30 @@ export function alignTip(button, toolTip, recheck = 0, reveal = false) {
   let buttonLeft = buttonOffset.left + leftAdd;
   let buttonTop = buttonOffset.top + scrollTop;
 
+  // The tip may have stepped to another element of its group, which can be in
+  // another frame or scrolling container.
+  const anchor = relatedAnchor(toolTip);
+  const { fixedRoot, scrollableParent } = anchor
+    ? { fixedRoot: fixedRootOf(anchor), scrollableParent: closestScrollable(anchor) }
+    : (result ?? {}); // A delayed call can arrive after the results are cleared.
+  if (anchor) {
+    updateFixedRootPositions();
+    buttonOffset = toMainDocRect(anchor.getBoundingClientRect(), frameFor(fixedRoot));
+    // Below a link, but only a little way into a container.
+    buttonSize = Math.min(buttonOffset.bottom - buttonOffset.top, 38);
+    buttonLeft = buttonOffset.left + leftAdd;
+    buttonTop = buttonOffset.top + scrollTop;
+  }
+
   let containTop = scrollTop;
   let containLeft = 0;
   let containBottom = window.innerHeight + scrollTop;
   let absoluteBottom = containBottom;
 
-  if (!UI.inlineAlerts && result.scrollableParent) {
+  if (!UI.inlineAlerts && scrollableParent) {
     // In main-document coordinates, like the button the tip hangs from.
     updateFixedRootPositions();
-    const bounds = scrollBoundsFor(result);
+    const bounds = scrollBoundsFor({ fixedRoot, scrollableParent });
     if (bounds.width > 0) {
       //buttonTop = buttonTop + result.scrollableParent.scrollTop;
       containLeft = Math.max(0, bounds.left);
@@ -930,11 +956,12 @@ export function alignTip(button, toolTip, recheck = 0, reveal = false) {
       containBottom = bounds.bottom + scrollTop;
       containTop = bounds.top + scrollTop;
       absoluteBottom =
-        bounds.top + result.scrollableParent.scrollHeight * (frameFor(result.fixedRoot).scale || 1);
+        bounds.top + scrollableParent.scrollHeight * (frameFor(fixedRoot).scale || 1);
     }
   } else if (
-    mark.dataset.ed11yHiddenResult === 'true' ||
-    !(visible(mark) || (buttonOffset.top === 0 && buttonOffset.left === 0))
+    !anchor &&
+    (mark.dataset.ed11yHiddenResult === 'true' ||
+      !(visible(mark) || (buttonOffset.top === 0 && buttonOffset.left === 0)))
   ) {
     // Invisible button
     // todo postpone: could we use the not-inline drawing pattern for invisible targets?
@@ -982,6 +1009,8 @@ export function alignTip(button, toolTip, recheck = 0, reveal = false) {
   } else if (buttonTop + tipHeight + scrollTop + buttonSize + 22 > containBottom) {
     // It won't fit under. Look elsewhere.
     if (
+      // Beside an anchor would be on top of it.
+      !anchor &&
       containRight > buttonSize + tipWidth + buttonLeft + 30 &&
       containTop + tipHeight + 30 < containBottom
     ) {
@@ -989,6 +1018,7 @@ export function alignTip(button, toolTip, recheck = 0, reveal = false) {
     } else if (buttonTop - tipHeight - 15 > containTop) {
       direction = 'above';
     } else if (
+      !anchor &&
       containLeft < buttonLeft - (buttonSize + tipWidth + 30) &&
       containTop + tipHeight + 30 < containBottom
     ) {
@@ -1120,7 +1150,8 @@ export function alignHighlights() {
   const entry = button.result.markEntry;
   if (!entry?.highlight?.parentElement) return;
   updateFixedRootPositions();
-  positionHighlight(entry.highlight, entry.highlightTarget || button.result.element, button.result);
+  positionHighlight(entry.highlight, entry.highlightTarget || button.result.element);
+  alignRelated();
 }
 
 export const slowIncremental = lagBounce(() => {
@@ -1887,6 +1918,7 @@ export function repaintAfterVisualizerToggle() {
   }
   UI.forceFullCheck = true;
   UI.showPanel = true;
+  hideRelated();
   resetResults();
   incrementalCheck();
 }
@@ -1965,6 +1997,7 @@ export function setShowDismissals(show) {
   //reset();
   UI.forceFullCheck = true;
   UI.showPanel = true;
+  hideRelated();
   resetResults();
   incrementalCheck();
   UI.panelShowDismissed.setAttribute('data-ed11y-pressed', `${UI.showDismissed}`);
@@ -2063,6 +2096,7 @@ export function disable() {
 export function reset() {
   // @todo should we also flush things like Elements.Found.altMark?
   pauseObservers();
+  hideRelated();
   resetResults();
   resetPanel();
   // checkAll clears these too; this frees the memory while Editoria11y is idle.

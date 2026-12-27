@@ -8,7 +8,13 @@ import checkReadability from '../../sa11y-js/rulesets/readability';
 import sprite from '../elements/sprite.js';
 import { State } from '../../sa11y-js/core/state.js';
 import { UI } from './ui.js';
-import { linkTypes, isLinkResult, isSeoResult, isWarningStyled } from '../utils/result-types.js';
+import {
+  linkTypes,
+  isLinkResult,
+  isQuestion,
+  isSeoResult,
+  isWarningStyled,
+} from '../utils/result-types.js';
 import { displayHref, linkStatusLabel } from '../rulesets/broken-links.js';
 import { jumpTo } from './run.js';
 
@@ -25,6 +31,10 @@ const decorateToggle = (toggle, result, dismissed) => {
   const hadIcon = toggle.classList.contains('ed11y-link') || toggle.classList.contains('ed11y-seo');
   toggle.classList.remove(...iconClasses);
   toggle.classList.toggle('dismissable', isWarningStyled(result) && !dismissed);
+  toggle.classList.toggle(
+    'question',
+    isWarningStyled(result) && !dismissed && isQuestion(Lang.testNames[result.test]),
+  );
   const severityLabel = () => (result.type !== 'error' ? Lang._('WARNING') : Lang._('ERROR'));
   if (isLinkResult(result)) {
     const linkType = linkTypes[result.type];

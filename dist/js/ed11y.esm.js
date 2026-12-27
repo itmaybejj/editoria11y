@@ -1,6 +1,6 @@
 /*!
 			* Editoria11y accessibility checker
-			* @version 3.0.4-1224
+			* @version 3.0.4-1227
 			* @author John Jameson
 			* @license GPLv2
 			* @copyright © 2026 Princeton University.
@@ -871,6 +871,10 @@ function getFragmentIds(link, pageUrl) {
     return [fragment];
   }
 }
+function isSamePageBookmark(link) {
+  const [fragment] = getFragmentIds(link, window.location);
+  return Boolean(fragment) && !/^[/!]/.test(fragment);
+}
 function getReferencedDuplicateIds(scope, exclude = "") {
   if (!scope?.querySelectorAll) return [];
   const elementsById = /* @__PURE__ */ new Map();
@@ -878,11 +882,11 @@ function getReferencedDuplicateIds(scope, exclude = "") {
   for (const element of scope.querySelectorAll(idSelector)) {
     const { id } = element;
     if (!id?.trim()) continue;
-    const group = elementsById.get(id);
-    if (group) group.push(element);
+    const group2 = elementsById.get(id);
+    if (group2) group2.push(element);
     else elementsById.set(id, [element]);
   }
-  const duplicates = [...elementsById].filter(([, group]) => group.length > 1);
+  const duplicates = [...elementsById].filter(([, group2]) => group2.length > 1);
   if (!duplicates.length) return [];
   const referenced = /* @__PURE__ */ new Set();
   const pageUrl = new URL(document.URL);
@@ -904,7 +908,9 @@ function getReferencedDuplicateIds(scope, exclude = "") {
       if (value) for (const id of value.trim().split(/\s+/)) referenced.add(id);
     }
   }
-  return duplicates.filter(([id]) => referenced.has(id)).flatMap(([, group]) => group.slice(1)).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  return duplicates.filter(([id]) => referenced.has(id)).flatMap(([, group2]) => group2.slice(1).map((element) => ({ element, group: group2 }))).sort(
+    (a, b) => a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+  );
 }
 function isPresentational($el) {
   if (!$el || typeof $el.getAttribute !== "function") return false;
@@ -1451,9 +1457,8 @@ function isVisibleTextInAccName($el, accName, exclusions = [], linkIgnoreStrings
   }
   return visibleText.length !== 0 && !accName.toLowerCase().includes(visibleText);
 }
-function standardizeHref($el) {
-  let href = $el.getAttribute("href");
-  href = removeWhitespace(href).toLowerCase();
+function standardizeHref($el, url2 = $el.getAttribute("href")) {
+  let href = removeWhitespace(url2).toLowerCase();
   if (href.endsWith("/")) {
     href = href.slice(0, -1);
   }
@@ -2122,7 +2127,7 @@ function findShadowComponents(option) {
     });
   }
 }
-const version = "3.0.4-1224";
+const version = "3.0.4-1227";
 const sprite = {
   alts: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M160 80l352 0c9 0 16 7 16 16l0 224c0 8.8-7.2 16-16 16l-21 0L388 179c-4-7-12-11-20-11s-16 4-20 11l-52 80-12-17c-5-6-12-10-19-10s-15 4-19 10L176 336 160 336c-9 0-16-7-16-16l0-224c0-9 7-16 16-16zM96 96l0 224c0 35 29 64 64 64l352 0c35 0 64-29 64-64l0-224c0-35-29-64-64-64L160 32c-35 0-64 29-64 64zM48 120c0-13-11-24-24-24S0 107 0 120L0 344c0 75 61 136 136 136l320 0c13 0 24-11 24-24s-11-24-24-24l-320 0c-49 0-88-39-88-88l0-224zm208 24a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg>',
   close: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M343 151c13-13 13-33 0-46s-33-13-45 0L192 211 87 105c-13-13-33-13-45 0s-13 33 0 45L147 256 41 361c-13 13-13 33 0 45s33 13 45 0L192 301 297 407c13 13 33 13 45 0s13-33 0-45L237 256 343 151z"></path></svg>',
@@ -2912,6 +2917,7 @@ function resetResults(incremental) {
   resetClass([
     "ed11y-ring-red",
     "ed11y-ring-yellow",
+    "ed11y-ring-related",
     "ed11y-hidden-highlight",
     "ed11y-warning-inline",
     "ed11y-warning-block",
@@ -3088,7 +3094,7 @@ const checkStopWords = (textContent, stopWordsSet, stripStrings) => {
   return null;
 };
 function checkLinkText() {
-  const seen = {};
+  const linksByName = /* @__PURE__ */ new Map();
   let anchorNames = null;
   const hasNamedAnchor = (name) => {
     if (!anchorNames) {
@@ -3305,21 +3311,31 @@ function checkLinkText() {
       }
     }
     if (strippedLinkText.length !== 0) {
-      if (seen[strippedLinkText] && !seen[href]) {
-        const ignored = isHiddenAndUnfocusable($el);
-        const hasAttributes = $el.hasAttribute("role") || isDisabled($el);
-        const condition = linkText.toLowerCase() !== textContentIgnoredStrings.toLowerCase();
-        if (!hasAttributes && !ignored) {
+      const ignored = isHiddenAndUnfocusable($el) || $el.hasAttribute("role") || isDisabled($el) || // Footnotes and "next section" links reuse a name by design.
+      isSamePageBookmark($el);
+      if (!ignored) {
+        const destination = standardizeHref(
+          $el,
+          typeof $el.href === "string" ? $el.href : void 0
+        );
+        if (!linksByName.has(strippedLinkText)) {
+          linksByName.set(strippedLinkText, { destinations: /* @__PURE__ */ new Set(), elements: [] });
+        }
+        const { destinations, elements: elements2 } = linksByName.get(strippedLinkText);
+        const isNewDestination = !destinations.has(destination);
+        destinations.add(destination);
+        elements2.push($el);
+        if (isNewDestination && destinations.size > 1) {
+          const condition = linkText.toLowerCase() !== textContentIgnoredStrings.toLowerCase();
           logResult({
             test: "LINK_IDENTICAL_NAME",
             args: [textContentIgnoredStrings, linkText],
             content: Lang._("LINK_IDENTICAL_NAME") + (condition ? `<hr> ${Lang._("ACC_NAME")}` : `<hr> ${Lang._("LINK_TEXT")}`) + Lang._("LINK_TIP"),
-            dismiss: strippedLinkText
+            dismiss: strippedLinkText,
+            // Shared by the group's results; complete once every link is read.
+            relatedElements: elements2
           });
         }
-      } else {
-        seen[strippedLinkText] = href;
-        seen[href] = true;
       }
       if (targetBlank && !fileTypeMatch && !containsNewWindowPhrases) {
         const condition = linkText.toLowerCase() !== textContentIgnoredStrings.toLowerCase();
@@ -5013,8 +5029,8 @@ function checkContrast() {
         grouped[groupKey].push(warning);
         return grouped;
       }, {});
-      processedBackgroundWarnings = Object.values(groupedWarnings).map((group) => ({
-        ...group[0]
+      processedBackgroundWarnings = Object.values(groupedWarnings).map((group2) => ({
+        ...group2[0]
       }));
     }
     return [...processedBackgroundWarnings, ...otherWarnings];
@@ -5245,13 +5261,16 @@ function checkDeveloper() {
     ];
     const exclude = Constants.Exclusions.Container.join(", ");
     scopes.forEach((scope) => {
-      getReferencedDuplicateIds(scope, exclude).forEach(($el) => {
+      getReferencedDuplicateIds(scope, exclude).forEach(({ element: $el, group: group2 }) => {
         pushResult$1({
           test: "DUPLICATE_ID",
           element: $el,
           args: [$el.id],
           dismiss: `${$el.id}${$el.textContent}`,
-          developer: true
+          developer: true,
+          relatedElements: group2,
+          // List what each element says; where links go is not the problem.
+          relatedList: "text"
         });
       });
     });
@@ -5584,6 +5603,7 @@ function toMainDocRect(rect, frame) {
 }
 const ZERO_FRAME = { top: 0, left: 0, scale: 1 };
 const frameFor = (fixedRoot) => fixedRoot && UI.positionedFrames[fixedRoot] ? UI.positionedFrames[fixedRoot] : ZERO_FRAME;
+const fixedRootOf = (el) => State.option.fixedRoots && el.closest("[data-ed11y-root]")?.dataset.ed11yRoot || false;
 function scrollBoundsFor(result) {
   const rect = result.scrollableParent.getBoundingClientRect();
   const frame = frameFor(result.fixedRoot);
@@ -6122,6 +6142,11 @@ const defaults = {
   // results over through `brokenLinks` below instead. Any extra `data`
   // object on the result is echoed back in `ed11yResults` and
   // `ed11yDismissalUpdate`.
+  // An alert about several elements can list them, in page order and with
+  // its own `element` included, in `relatedElements`: the tip then outlines
+  // them, steps through them and, if all are links, shows their URLs. Set
+  // `relatedList: 'text'` to list the text of each element instead, links or
+  // not.
   customTests: 0,
   customRules: [],
   // Rulebuilder. Provide an array of objects:
@@ -6614,6 +6639,7 @@ const linkTypes = {
 };
 const isLinkResult = (result) => typeof result?.type === "string" && Object.hasOwn(linkTypes, result.type);
 const isWarningStyled = (result) => result?.type !== "error" && linkTypes[result?.type]?.severity !== "error";
+const isQuestion = (title) => /[?？\u061F]|[;\u037E]\s*$/.test(title ?? "");
 const isManualLink = (result) => result?.type === "linkManual";
 let seoSource = null;
 let seoTests = new Set(defaults.seoChecks);
@@ -6746,6 +6772,7 @@ function countAlerts() {
     if (!State.results[i].element) {
       State.results[i].element = Elements.Found.Everything[0] ?? document.body;
     }
+    State.results[i].flaggedElement ??= State.results[i].element;
     if (State.results[i].element.shadowRoot) {
       while (State.results[i].element.parentElement?.shadowRoot) {
         State.results[i].element = State.results[i].element.parentElement;
@@ -7403,6 +7430,10 @@ const decorateToggle = (toggle, result, dismissed) => {
   const hadIcon = toggle.classList.contains("ed11y-link") || toggle.classList.contains("ed11y-seo");
   toggle.classList.remove(...iconClasses);
   toggle.classList.toggle("dismissable", isWarningStyled(result) && !dismissed);
+  toggle.classList.toggle(
+    "question",
+    isWarningStyled(result) && !dismissed && isQuestion(Lang.testNames[result.test])
+  );
   const severityLabel = () => result.type !== "error" ? Lang._("WARNING") : Lang._("ERROR");
   if (isLinkResult(result)) {
     const linkType = linkTypes[result.type];
@@ -7947,6 +7978,186 @@ function checkCustomRuleset() {
   checkNoSubheadings();
   checkUnaliasedLinks();
 }
+const RELATED_RING = "ed11y-ring-related";
+const RELATED_OUTLINE = "3px dashed var(--ed11y-primary, #276499)";
+const MAX_TEXT = 100;
+let group = null;
+const relatedElements = (result) => {
+  const elements2 = Array.isArray(result?.relatedElements) ? result.relatedElements.filter((el) => el?.isConnected) : [];
+  return elements2.length > 1 ? elements2 : [];
+};
+const startIndex = (result, elements2) => Math.max(0, elements2.indexOf(result.flaggedElement ?? result.element));
+const linkUrl = (el) => el.matches("a[href]") && typeof el.href === "string" ? el.href : "";
+const displayUrl = (url2) => url2.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+const displayText = (el) => truncateString(removeWhitespace(computeAccessibleName(el)), MAX_TEXT) || `<${el.localName}>`;
+const rowElements = /* @__PURE__ */ new WeakMap();
+const buildRow = (text, elements2, url2 = "") => {
+  const row = document.createElement("li");
+  const label = document.createElement(/^https?:/i.test(url2) ? "a" : "span");
+  label.classList.add("ed11y-related-label");
+  label.textContent = text;
+  if (label.matches("a")) {
+    label.href = url2;
+    label.setAttribute("target", "_blank");
+    label.setAttribute("rel", "noopener noreferrer");
+  }
+  row.append(label);
+  rowElements.set(row, new Set(elements2));
+  return row;
+};
+const urlRows = (elements2) => {
+  const groups = /* @__PURE__ */ new Map();
+  elements2.forEach((el) => {
+    const text = displayUrl(linkUrl(el));
+    groups.set(text, [...groups.get(text) ?? [], el]);
+  });
+  return [...groups].map(([text, group2]) => buildRow(text, group2, linkUrl(group2[0])));
+};
+const textRows = (elements2) => elements2.map((el) => buildRow(displayText(el), [el]));
+const buildList = (result, elements2) => {
+  let rows = [];
+  if (result.relatedList === "text") rows = textRows(elements2);
+  else if (elements2.every(linkUrl)) rows = urlRows(elements2);
+  if (!rows.length) return null;
+  const list = document.createElement("ul");
+  list.classList.add("ed11y-related-list");
+  list.append(...rows);
+  return list;
+};
+const describe = (section, elements2, index, start) => {
+  const position = (index - start + elements2.length) % elements2.length + 1;
+  section.querySelector(".ed11y-related-count").textContent = `${position} / ${elements2.length}`;
+  let currentText = "";
+  section.querySelectorAll(".ed11y-related-list li").forEach((row) => {
+    if (rowElements.get(row)?.has(elements2[index])) {
+      currentText = row.textContent;
+      row.setAttribute("aria-current", "true");
+      const list = row.parentElement;
+      if (list.clientHeight) {
+        list.scrollTop = row.offsetTop - list.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
+      }
+    } else {
+      row.removeAttribute("aria-current");
+    }
+  });
+  section.querySelector(".ed11y-related-status").textContent = currentText;
+};
+function drawRelated(result, content) {
+  const elements2 = relatedElements(result);
+  if (!elements2.length) return;
+  let section = content.querySelector(".ed11y-related");
+  if (!section) {
+    section = document.createElement("div");
+    section.classList.add("ed11y-related");
+    content.append(section);
+  }
+  const start = startIndex(result, elements2);
+  const list = buildList(result, [...elements2.slice(start), ...elements2.slice(0, start)]);
+  if (list) section.append(list);
+  const step = document.createElement("p");
+  step.classList.add("ed11y-related-step");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.classList.add("ed11y-tip-button", "ed11y-related-next");
+  button.textContent = Lang._("relatedNext");
+  button.addEventListener("click", highlightNext);
+  const status = document.createElement("span");
+  status.setAttribute("role", "status");
+  status.innerHTML = '<span class="ed11y-related-count"></span> <span class="ed11y-related-status visually-hidden"></span>';
+  step.append(button, status);
+  section.append(step);
+  describe(section, elements2, start, start);
+}
+const ringFor = (result) => isWarningStyled(result) ? "ed11y-ring-yellow" : "ed11y-ring-red";
+const paint = () => {
+  const { result, elements: elements2, current, marks } = group;
+  if (UI.inlineAlerts) {
+    const ring = ringFor(result);
+    resetClass(["ed11y-hidden-highlight"]);
+    result.element.classList.remove(ring);
+    elements2.forEach((el) => {
+      el.classList.toggle(ring, el === current);
+      el.classList.toggle(RELATED_RING, el !== current);
+    });
+    return;
+  }
+  elements2.forEach((el) => {
+    if (!marks.has(el)) {
+      const mark = createHighlight();
+      mark.classList.add("ed11y-related-mark");
+      mark.style.setProperty("outline", RELATED_OUTLINE);
+      marks.set(el, mark);
+    }
+    marks.get(el).style.setProperty("opacity", el === current ? "0" : "1");
+  });
+  if (result.markEntry) result.markEntry.highlightTarget = current;
+  alignRelated();
+};
+function showRelated(result, tip) {
+  hideRelated();
+  const elements2 = relatedElements(result);
+  if (!elements2.length) return;
+  const current = elements2[startIndex(result, elements2)];
+  group = { result, tip, elements: elements2, current, anchor: null, marks: /* @__PURE__ */ new Map() };
+  paint();
+}
+function hideRelated() {
+  if (!group) return;
+  group.marks.forEach((mark) => {
+    mark.remove();
+  });
+  resetClass([RELATED_RING, ringFor(group.result)]);
+  const section = group.tip.shadowRoot?.querySelector(".ed11y-related");
+  if (section) {
+    const start = startIndex(group.result, group.elements);
+    describe(section, group.elements, start, start);
+  }
+  group = null;
+}
+function alignRelated() {
+  group?.marks.forEach((mark, el) => {
+    positionHighlight(mark, el);
+  });
+}
+const relatedAnchor = (tip) => group?.tip === tip ? group.anchor : null;
+const scrollWithRoom = (el, tip, center) => {
+  el.scrollIntoView({ block: center ? "center" : "start", behavior: "instant" });
+  if (group.result.fixedRoot) return;
+  const tipHeight = tip.shadowRoot.querySelector(".tip").offsetHeight;
+  const { top, height } = el.getBoundingClientRect();
+  const highest = Math.max(20, window.innerHeight - tipHeight - Math.min(height, 38) - 30);
+  if (top > highest) window.scrollBy({ top: top - highest, behavior: "instant" });
+};
+function highlightNext() {
+  if (!group) return;
+  const { result, tip, elements: elements2 } = group;
+  const from = elements2.indexOf(group.current);
+  let index = from;
+  do {
+    index = (index + 1) % elements2.length;
+  } while (!elements2[index].isConnected && index !== from);
+  const el = elements2[index];
+  group.current = el;
+  paint();
+  const start = startIndex(result, elements2);
+  describe(tip.shadowRoot.querySelector(".ed11y-related"), elements2, index, start);
+  for (let details = el.closest("details:not([open])"); details; details = details.parentElement?.closest("details:not([open])")) {
+    if (!el.closest("summary") || el.closest("summary").parentElement !== details) {
+      details.open = true;
+    }
+  }
+  const isShown = !State.option.checkVisible || visible(el);
+  const target = isShown ? el : firstVisibleParent(el);
+  tip.shadowRoot.querySelector(".invisible-alert").textContent = isShown ? "" : Lang._("NOT_VISIBLE");
+  if (!isShown && target && UI.inlineAlerts) {
+    target.classList.add("ed11y-hidden-highlight");
+  }
+  group.anchor = index === start ? null : target;
+  const scrollTarget = group.anchor ?? (UI.inlineAlerts ? result.toggle : result.element);
+  if (scrollTarget) scrollWithRoom(scrollTarget, tip, isShown);
+  UI.scrollPending = 2;
+  updateTipLocations();
+}
 function resetCaches() {
   resetGetText();
   resetStyleCache();
@@ -7986,11 +8197,13 @@ function updatePanel() {
   if (UI.inlineAlerts && document.querySelector("[contenteditable]")) {
     UI.forceFullCheck = true;
     UI.inlineAlerts = false;
+    hideRelated();
     teardownAllMarks();
   }
   if (UI.incremental) {
     if (UI.forceFullCheck || newIncrementalResults()) {
       UI.forceFullCheck = false;
+      hideRelated();
       resetResults(true);
     } else {
       State.results.push(...UI.oldResults);
@@ -8237,8 +8450,7 @@ function buildJumpList() {
     }
     top = top + window.scrollY;
     if (State.option.fixedRoots) {
-      const root = State.results[i].element.closest("[data-ed11y-root]");
-      State.results[i].fixedRoot = root ? root.dataset.ed11yRoot : false;
+      State.results[i].fixedRoot = fixedRootOf(State.results[i].element);
     }
     State.results[i].scrollableParent = closestScrollable(State.results[i].element);
     if (State.results[i].scrollableParent) {
@@ -8315,13 +8527,23 @@ function dismissOne(dismissalType, test, dismissalKey, result = null) {
   }
   dispatchDismissalUpdate(dismissalType, test, dismissalKey, result);
 }
-function positionHighlight(el, target, result) {
+function createHighlight() {
+  const el = document.createElement("ed11y-element-highlight");
+  el.classList.add("ed11y-element");
+  el.style.setProperty("position", "absolute");
+  el.style.setProperty("pointer-events", "none");
+  el.style.setProperty("z-index", "calc(var(--ed11y-buttonZIndex, 9999) - 1)");
+  el.style.setProperty("border-radius", "3px");
+  alertContainer().appendChild(el);
+  return el;
+}
+function positionHighlight(el, target) {
   let targetOffset = target.getBoundingClientRect();
   if (!visible(target)) {
     const visibleParent = firstVisibleParent(target);
     if (visibleParent) targetOffset = visibleParent.getBoundingClientRect();
   }
-  const frame = frameFor(result.fixedRoot);
+  const frame = frameFor(fixedRootOf(target));
   const scale = frame.scale || 1;
   const origin = alertOrigin();
   el.style.setProperty("width", `${targetOffset.width * scale + 6}px`);
@@ -8342,11 +8564,7 @@ function editableHighlighter(resultID, show, firstVisible) {
   let el = entry.highlight;
   if (!el?.isConnected) {
     el?.remove();
-    el = document.createElement("ed11y-element-highlight");
-    el.classList.add("ed11y-element");
-    el.style.setProperty("position", "absolute");
-    el.style.setProperty("pointer-events", "none");
-    alertContainer().appendChild(el);
+    el = createHighlight();
     entry.highlight = el;
   }
   entry.highlightTarget = firstVisible || result.element;
@@ -8357,9 +8575,8 @@ function editableHighlighter(resultID, show, firstVisible) {
     outline = "0 0 0 1px #fff, inset 0 0 0 2px var(--ed11y-warning, #fad859), 0 0 0 3px var(--ed11y-warning, #fad859), 0 0 0 4px var(--ed11y-primary)";
   }
   el.style.setProperty("box-shadow", outline);
-  el.style.setProperty("border-radius", "3px");
   updateFixedRootPositions();
-  positionHighlight(el, entry.highlightTarget, result);
+  positionHighlight(el, entry.highlightTarget);
   el.style.setProperty("opacity", "1");
 }
 function transferFocus() {
@@ -8601,21 +8818,30 @@ function alignTip(button, toolTip, recheck = 0, reveal = false) {
   let buttonSize = buttonOffset.width;
   let buttonLeft = buttonOffset.left + leftAdd;
   let buttonTop = buttonOffset.top + scrollTop;
+  const anchor = relatedAnchor(toolTip);
+  const { fixedRoot, scrollableParent } = anchor ? { fixedRoot: fixedRootOf(anchor), scrollableParent: closestScrollable(anchor) } : result ?? {};
+  if (anchor) {
+    updateFixedRootPositions();
+    buttonOffset = toMainDocRect(anchor.getBoundingClientRect(), frameFor(fixedRoot));
+    buttonSize = Math.min(buttonOffset.bottom - buttonOffset.top, 38);
+    buttonLeft = buttonOffset.left + leftAdd;
+    buttonTop = buttonOffset.top + scrollTop;
+  }
   let containTop = scrollTop;
   let containLeft = 0;
   let containBottom = window.innerHeight + scrollTop;
   let absoluteBottom = containBottom;
-  if (!UI.inlineAlerts && result.scrollableParent) {
+  if (!UI.inlineAlerts && scrollableParent) {
     updateFixedRootPositions();
-    const bounds = scrollBoundsFor(result);
+    const bounds = scrollBoundsFor({ fixedRoot, scrollableParent });
     if (bounds.width > 0) {
       containLeft = Math.max(0, bounds.left);
       containWidth = Math.min(containWidth, bounds.width - 30);
       containBottom = bounds.bottom + scrollTop;
       containTop = bounds.top + scrollTop;
-      absoluteBottom = bounds.top + result.scrollableParent.scrollHeight * (frameFor(result.fixedRoot).scale || 1);
+      absoluteBottom = bounds.top + scrollableParent.scrollHeight * (frameFor(fixedRoot).scale || 1);
     }
-  } else if (mark.dataset.ed11yHiddenResult === "true" || !(visible(mark) || buttonOffset.top === 0 && buttonOffset.left === 0)) {
+  } else if (!anchor && (mark.dataset.ed11yHiddenResult === "true" || !(visible(mark) || buttonOffset.top === 0 && buttonOffset.left === 0))) {
     const theFirstVisibleParent = firstVisibleParent(mark.result.element);
     if (theFirstVisibleParent) {
       buttonOffset = theFirstVisibleParent.getBoundingClientRect();
@@ -8648,11 +8874,14 @@ function alignTip(button, toolTip, recheck = 0, reveal = false) {
   if (buttonTop === 0 && buttonLeft === 0) {
     direction = "whompWhomp";
   } else if (buttonTop + tipHeight + scrollTop + buttonSize + 22 > containBottom) {
-    if (containRight > buttonSize + tipWidth + buttonLeft + 30 && containTop + tipHeight + 30 < containBottom) {
+    if (
+      // Beside an anchor would be on top of it.
+      !anchor && containRight > buttonSize + tipWidth + buttonLeft + 30 && containTop + tipHeight + 30 < containBottom
+    ) {
       direction = "right";
     } else if (buttonTop - tipHeight - 15 > containTop) {
       direction = "above";
-    } else if (containLeft < buttonLeft - (buttonSize + tipWidth + 30) && containTop + tipHeight + 30 < containBottom) {
+    } else if (!anchor && containLeft < buttonLeft - (buttonSize + tipWidth + 30) && containTop + tipHeight + 30 < containBottom) {
       direction = "left";
     } else if (buttonTop + tipHeight + buttonSize > absoluteBottom && buttonTop - tipHeight > 0) {
       direction = "above";
@@ -8763,7 +8992,8 @@ function alignHighlights() {
   const entry = button.result.markEntry;
   if (!entry?.highlight?.parentElement) return;
   updateFixedRootPositions();
-  positionHighlight(entry.highlight, entry.highlightTarget || button.result.element, button.result);
+  positionHighlight(entry.highlight, entry.highlightTarget || button.result.element);
+  alignRelated();
 }
 const slowIncremental = lagBounce(() => {
   UI.interaction = true;
@@ -9329,6 +9559,7 @@ function repaintAfterVisualizerToggle() {
   }
   UI.forceFullCheck = true;
   UI.showPanel = true;
+  hideRelated();
   resetResults();
   incrementalCheck();
 }
@@ -9388,6 +9619,7 @@ function setShowDismissals(show) {
   UI.showDismissed = show;
   UI.forceFullCheck = true;
   UI.showPanel = true;
+  hideRelated();
   resetResults();
   incrementalCheck();
   UI.panelShowDismissed.setAttribute("data-ed11y-pressed", `${UI.showDismissed}`);
@@ -9474,6 +9706,7 @@ function disable() {
 }
 function reset() {
   pauseObservers();
+  hideRelated();
   resetResults();
   resetPanel();
   resetCaches();
@@ -9629,6 +9862,7 @@ class Ed11yElementResult extends HTMLElement {
       if (UI.inlineAlerts) {
         this.result.element.classList.add(highlightOutline);
       }
+      showRelated(this.result, this.tip);
       requestAnimationFrame(() => alignTip(this.toggle, this.tip, 4, true));
       if (UI.jumpList.length === 0) {
         console.warn("Editoria11y race condition: toggle without jump list");
@@ -9643,6 +9877,7 @@ class Ed11yElementResult extends HTMLElement {
         })
       );
       this.tip.setAttribute("data-ed11y-action", "shut");
+      hideRelated();
       this.result.highlight?.style.setProperty("opacity", "0");
       UI.tipOpen = false;
       UI.openTip = {
@@ -10124,6 +10359,7 @@ class Ed11yElementTip extends HTMLElement {
     UI.uniqueId++;
     contentTitle.setAttribute("id", `ed11y-title-${UI.uniqueId}`);
     this.wrapper.setAttribute("aria-labelledby", `ed11y-title-${UI.uniqueId}`);
+    drawRelated(this.result, content);
     if (this.result.contrastDetails) {
       const contrastDiv = document.createElement("div");
       contrastDiv.classList.add("ed11y-contrast-tools");
@@ -10945,7 +11181,7 @@ const testNames = {
   LINK_EMPTY_NO_LABEL: "This link needs a label",
   LINK_UNPRONOUNCEABLE: "This link is unpronounceable",
   LINK_FILE_EXT: "Link points to a file without warning",
-  LINK_IDENTICAL_NAME: "Links with the same text link to different pages",
+  LINK_IDENTICAL_NAME: "Links with the same name go to different URLs",
   LINK_IMAGE_ALT: "Does this alt text describe the link or the image?",
   LINK_IMAGE_ALT_AND_TEXT: "Does this alt text make sense as part of this link?",
   LINK_IMAGE_LONG_ALT: "Can this linked alt text be shorter?",
@@ -11052,7 +11288,7 @@ const tips = {
   BTN_ROLE_IN_NAME: `<p><strong>Label for screen readers:</strong> <i>%(TEXT)</i></p><p>Screen readers use the word "button" to announce they are describing a button, so this word is repetitive.</p><p>${why.fix}The button's label should match its action. If the visible label is an icon instead of text, label the button with the icon's meaning, e.g. "Play," "Search" or "Menu."</p>`,
   BTN_UNPRONOUNCEABLE: `<p><strong>Button text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Add text, a title or an aria-label describing what it does.</p><div class="why"><p>Tip: screen readers cannot describe buttons that only contain spaces or symbols. They either fall silent ("Button, [...awkward pause where the button label should be...]"), or read the name of the symbol.</p></div>`,
   CONTRAST_WARNING: "A background image or gradient means this checker is not sure what color is behind this text. Use the color picker below to check manually.",
-  DUPLICATE_ID: `<p>IDs are being used on this page for labels or link targets, which means they must be unique.</p><p>${why.fix}Change this ID: <code>#%(ID)</code></p><div class="why"><p>In most content management systems, this comes from a field called "name" or "id" in the element properties. In HTML, it is an attribute: <code>&lt;a id="MY-ID"&gt;</code></p></div>`,
+  DUPLICATE_ID: `<p>IDs are being used on this page for labels or link targets, which means they must be unique.</p><p>${why.fix}Change this ID: <code>#%(ID)</code></p><div class="why"><p>In most content management systems, this comes from a field called "name" or "id" in the element properties. In HTML, it is an attribute: <code>&lt;a id="MY-ID"&gt;</code></p><p><strong>Affected elements:</strong></p><div class="ed11y-related"></div></div>`,
   DUPLICATE_TITLE: `<p>${why.fix}Delete the link's text or <code>title</code> attribute.</p><div class="why"><p>Tip: <code>title</code> tooltips only appear when hovering with a mouse. They cannot be seen when navigating on a phone or with a keyboard, so many users will never see them. They should never contain unique or important information.</p></div>`,
   EMBED_AUDIO: `<p>This checker cannot tell whether an audio player has a transcript, or tell if the transcript is accurate.</p><p>${why.fix}Check to make sure that a <a href="https://www.w3.org/WAI/media/av/transcribing/">transcript or text alternative</a> is available, and make sure speakers and meaningful sound effects are accurately identified.</p>`,
   EMBED_DATA_VIZ: `<p>Embedded visualization widgets are often difficult or impossible for assistive devices to operate, can be difficult to understand for readers with low vision or colorblindness, and may require extensive horizontal scrolling on phones.</p>	<p>${why.fix}Unless this particular embed has high visual contrast, can be operated by a keyboard <strong><em>and</em></strong> described by a screen reader, add an equivalent, alternate format such as a text description, data table or downloadable spreadsheet.</p>`,
@@ -11092,7 +11328,7 @@ const tips = {
   LINK_EMPTY_NO_LABEL: `<p>${why.fix}Add text describing its destination, or delete it if it is just a typo like a linked space character.</p><div class="why"><p>Tip: screen readers cannot describe empty links. They either fall silent ("Link, [...awkward pause where the link title should be...]"), or read the URL: "Link, H-T-T-P-S forward-slash forward-slash example dot com."</p><p>Note that linked space characters can be hard to delete in some content editors; it is sometimes necessary to delete "across the gap" by removing and retyping the words on both sides of a linked space.</p></div>`,
   LINK_UNPRONOUNCEABLE: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Add text or a title describing its destination, or delete it if it is just a typo or linked space character.</p><div class="why"><p>Tip: screen readers cannot describe links that only contain spaces or symbols. They either fall silent ("Link, [...awkward pause where the link title should be...]"), or read the name of the symbol.</p></div>`,
   LINK_FILE_EXT: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>This link points to a PDF or downloadable file (e.g. MP3, Zip, Word Doc) without warning.</p><p>${why.fix}Use text or an icon to <a href="https://itmaybejj.github.io/linkpurpose/">indicate the file type</a> within the link text.</p><p class="why">For large files, consider including the file size. For example: "Executive Report (PDF, 3MB)"</p>`,
-  LINK_IDENTICAL_NAME: `<p><strong>Link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Reword links that go different places with the unique titles of their different destinations.</p>${why.links}`,
+  LINK_IDENTICAL_NAME: `<p><strong>Shared link text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Use the destination's title or heading.</p><div class="why"><p><strong>URLs:</strong></p><div class="ed11y-related"></div></div>`,
   LINK_IMAGE_ALT: `<p><strong>Alt text:</strong> <i>%(ALT_TEXT)</i></p><p>${why.fix}Use the title of the link destination as alt text for linked images.</p>${why.imageLinks}`,
   LINK_IMAGE_ALT_AND_TEXT: `<p><strong>Alt text:</strong> <i>%(ALT_TEXT)</i></p><p><strong>Link text including alt text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Modify or remove the alt text if it is adding irrelevant or redundant information.</p>${why.imageLinks}`,
   LINK_IMAGE_LONG_ALT: `<p>This alt text is %(altLength) characters long: <i class="ed11y-small">%(ALT_TEXT)</i></p><p>${why.fix}Use the title of the link destination as alt text for linked images.</p><div class="why"><p>Screen reader users often hear a list of links on the page out of context. Since the alt text of a linked image becomes the link's title in this list, it should <a href="https://webaim.org/techniques/hypertext/link_text#alt_link">describe the link's destination</a>, not the image's contents.</p></div>`,
@@ -11218,11 +11454,11 @@ const interfaceStrings = {
   issueDeveloper: "Developer issue",
   issueTemplate: "Template issue",
   issueSEO: "SEO issue",
-  // Translate to "Search issue" in languages without SEO acronym usage
   linkBrokenBadge: "Broken link",
   linkManualBadge: "Check this link",
   linkHiddenBadge: "Hidden link alert",
   linkJumpTitle: "Jump to alert",
+  relatedNext: "Highlight next",
   linkStatusBroken: "Broken",
   linkStatusUnpublished: "Unpublished",
   linkStatusMarkedBroken: "Marked broken",

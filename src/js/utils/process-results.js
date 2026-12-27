@@ -142,6 +142,10 @@ export function countAlerts() {
     if (!State.results[i].element) {
       State.results[i].element = Elements.Found.Everything[0] ?? document.body;
     }
+    // The alert may be attached to an ancestor below. Alerts about several
+    // elements still need to know which one was flagged. Kept if already set,
+    // as results can be counted more than once.
+    State.results[i].flaggedElement ??= State.results[i].element;
     if (State.results[i].element.shadowRoot) {
       while (State.results[i].element.parentElement?.shadowRoot) {
         State.results[i].element = State.results[i].element.parentElement;

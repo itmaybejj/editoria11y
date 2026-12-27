@@ -63,7 +63,7 @@ const testNames = {
 	LINK_EMPTY_NO_LABEL: 'Ce lien a besoin d’une étiquette',
 	LINK_UNPRONOUNCEABLE: 'Ce lien est imprononçable',
 	LINK_FILE_EXT: 'Ce lien pointe vers un fichier sans avertissement',
-	LINK_IDENTICAL_NAME: 'Des liens avec le même texte mènent à des pages différentes',
+	LINK_IDENTICAL_NAME: 'Des liens portant le même nom mènent à des URL différentes',
 	LINK_IMAGE_ALT: 'Ce texte alternatif décrit-il le lien ou l’image ?',
 	LINK_IMAGE_ALT_AND_TEXT: 'Ce texte alternatif a-t-il un sens dans ce lien ?',
 	LINK_IMAGE_LONG_ALT: 'Ce texte alternatif lié peut-il être plus court ?',
@@ -209,7 +209,7 @@ export const tips = {
 
 	CONTRAST_WARNING: `Une image d’arrière-plan ou un dégradé empêche ce vérificateur de connaître précisément la couleur derrière ce texte. Utilisez l’outil pipette ci-dessous pour vérifier manuellement.`,
 
-	DUPLICATE_ID: `<p>Les ID sont utilisés sur cette page pour des étiquettes ou des cibles de lien, ce qui implique qu’ils doivent être uniques.</p><p>${why.fix}Modifiez cet ID : <code>#%(ID)</code></p><div class="why"><p>Dans la plupart des systèmes de gestion de contenu, cela provient d’un champ « name » ou « id » dans les propriétés de l’élément. En HTML, il s’agit d’un attribut : <code>&lt;a id=""></code></p></div>`,
+	DUPLICATE_ID: `<p>Les ID sont utilisés sur cette page pour des étiquettes ou des cibles de lien, ce qui implique qu’ils doivent être uniques.</p><p>${why.fix}Modifiez cet ID : <code>#%(ID)</code></p><div class="why"><p>Dans la plupart des systèmes de gestion de contenu, cela provient d’un champ « name » ou « id » dans les propriétés de l’élément. En HTML, il s’agit d’un attribut : <code>&lt;a id="MY-ID"&gt;</code></p><p><strong>Éléments concernés :</strong></p><div class="ed11y-related"></div></div>`,
 
 	DUPLICATE_TITLE: `<p>${why.fix}Supprimez le texte du lien ou l’attribut <code>title</code> du lien.</p><div class="why"><p>Note : les info-bulles <code>title</code> n’apparaissent qu’au survol de la souris. Elles ne sont pas visibles sur mobile ni au clavier ; de nombreux utilisateurs ne les verront jamais. Elles ne doivent jamais contenir d’information importante ou unique.</p></div>`,
 
@@ -286,7 +286,7 @@ export const tips = {
 
 	LINK_FILE_EXT: `<p><strong>Texte du lien :</strong> <i>%(TEXT)</i></p><p>Ce lien pointe vers un fichier téléchargeable (PDF, MP3, Zip, Word, etc.) sans avertissement.</p><p>${why.fix}Utilisez du texte ou une icône pour <a href="https://itmaybejj.github.io/linkpurpose/">indiquer le type de fichier</a> dans le lien.</p><p class="why">Pour les fichiers volumineux, indiquez la taille : ex. « Rapport annuel (PDF, 3 Mo) »</p>`,
 
-	LINK_IDENTICAL_NAME: `<p><strong>Texte du lien :</strong> <i>%(TEXT)</i></p><p>${why.fix}Réécrivez les liens menant à des destinations différentes en utilisant les titres uniques de chaque destination.</p>${why.links}`,
+	LINK_IDENTICAL_NAME: `<p><strong>Texte commun des liens :</strong> <i>%(TEXT)</i></p><p>${why.fix}Utilisez le titre de la page de destination ou l’un de ses titres de contenu.</p><div class="why"><p><strong>URL :</strong></p><div class="ed11y-related"></div></div>`,
 
 	LINK_IMAGE_ALT: `<p><strong>Texte alternatif :</strong> <i>%(ALT_TEXT)</i></p><p>${why.fix}Utilisez le titre de la destination du lien comme texte alternatif pour les images liées.</p>${why.imageLinks}`,
 
@@ -456,10 +456,12 @@ const interfaceStrings = {
 	issueContent: 'Problème de contenu',
 	issueDeveloper: 'Problème de développement',
 	issueTemplate: 'Problème de modèle',
+	issueSEO: 'Problème de SEO',
 	linkBrokenBadge: 'Lien brisé',
 	linkManualBadge: 'Vérifiez ce lien',
 	linkHiddenBadge: 'Alerte de lien masquée',
 	linkJumpTitle: 'Aller à l’alerte',
+	relatedNext: 'Surligner le suivant',
 	linkStatusBroken: 'Brisé',
 	linkStatusUnpublished: 'Non publié',
 	linkStatusMarkedBroken: 'Marqué comme brisé',

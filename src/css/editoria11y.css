@@ -38,6 +38,13 @@ ed11y-element-result {
 		0 0 0 4px !important;
 }
 
+/* The other elements of an alert's group. The white halo keeps it visible on dark pages. */
+.ed11y-ring-related {
+	outline: 3px dashed var(--ed11y-primary, #276499) !important;
+	outline-offset: 2px !important;
+	box-shadow: 0 0 0 6px #fff !important;
+}
+
 .ed11y-wrapper :focus-visible:not([tabindex="-1"]) {
 	outline: 2px solid var(--ed11y-focusRing);
 	box-shadow:
@@ -1050,10 +1057,6 @@ ed11y-element-result[data-ed11y-open="true"] {
 				inset 0 0 0 4px #444,
 				inset 0 0 0 6px var(--ed11y-warning, #fad859);
 
-			&::before {
-				content: "?";
-			}
-
 			&:hover,
 			&[aria-expanded="true"] {
 				border: 2px solid var(--ed11y-primary, #276499);
@@ -1063,6 +1066,10 @@ ed11y-element-result[data-ed11y-open="true"] {
 					inset 0 0 0 4px #444,
 					inset 0 0 0 6px var(--ed11y-warning, #fad859);
 			}
+		}
+
+		&.question::before {
+			content: "?";
 		}
 
 		/* Link-check and SEO results: icon instead of a glyph. Colors come
@@ -1665,6 +1672,59 @@ ed11y-element-result[data-ed11y-open="true"] {
 		overflow-wrap: anywhere;
 		text-decoration-style: dotted;
 		text-underline-offset: 3px;
+	}
+
+	/* Alerts about several elements: their addresses or text, and a button to step through them. */
+	.ed11y-related {
+		margin-block: 1em;
+	}
+
+	.ed11y-related-list {
+		max-height: 8.5em;
+		padding-inline-start: 0;
+		margin-block: -0.5em 0.75em;
+		overflow-y: auto;
+		list-style: none;
+
+		li {
+			padding: 2px 8px 5px;
+			margin: 0;
+			border-inline-start: 4px solid transparent;
+		}
+
+		li[aria-current] {
+			font-weight: 600;
+			background: var(--ed11y-code, #cbd8f3);
+			color: #000;
+			border-inline-start-color: var(--ed11y-primary, #276499);
+		}
+	}
+
+	.ed11y-related-label {
+		font-size: 0.9em;
+		overflow-wrap: anywhere;
+		/* Addresses and page text keep their own direction in every language. */
+		unicode-bidi: plaintext;
+	}
+
+	.ed11y-related-step {
+		display: flex;
+		gap: 0.75em;
+		align-items: center;
+
+		.ed11y-tip-button {
+			height: 2.5em;
+			border-radius: var(--ed11y-borderRadius, 1px);
+		}
+	}
+
+	.ed11y-related-count {
+		font-size: 0.857em;
+	}
+
+	/* A tip that fills the screen hides the page it would step through. */
+	.tip.overflow .ed11y-related-step {
+		display: none;
 	}
 
 	.dismissed-note {

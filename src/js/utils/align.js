@@ -232,7 +232,7 @@ function editableFocused() {
 
 // Convert an iframe-relative rect into main-document viewport coordinates:
 // scale it by the frame's zoom, then offset it by the frame's position.
-function toMainDocRect(rect, frame) {
+export function toMainDocRect(rect, frame) {
   const scale = frame.scale || 1;
   return {
     top: rect.top * scale + frame.top,
@@ -246,7 +246,13 @@ const ZERO_FRAME = { top: 0, left: 0, scale: 1 };
 export const frameFor = (fixedRoot) =>
   fixedRoot && UI.positionedFrames[fixedRoot] ? UI.positionedFrames[fixedRoot] : ZERO_FRAME;
 
-// The rect of a result's scrollable parent in main-document viewport
+// The index of the fixedRoot an element is in, as a string, or false. Elements
+// of one result can be in different roots (see core/related.js).
+export const fixedRootOf = (el) =>
+  (State.option.fixedRoots && el.closest('[data-ed11y-root]')?.dataset.ed11yRoot) || false;
+
+// The rect of the scrollable parent of a result, or of any other object with a
+// scrollableParent and fixedRoot, in main-document viewport
 // coordinates. A scrollable parent inside a frame reports its rect in the
 // frame's own coordinates, which cannot be compared with alert positions.
 // Callers must have run updateFixedRootPositions() first.

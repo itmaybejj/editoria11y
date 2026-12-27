@@ -99,6 +99,11 @@ export const defaults = {
   // results over through `brokenLinks` below instead. Any extra `data`
   // object on the result is echoed back in `ed11yResults` and
   // `ed11yDismissalUpdate`.
+  // An alert about several elements can list them, in page order and with
+  // its own `element` included, in `relatedElements`: the tip then outlines
+  // them, steps through them and, if all are links, shows their URLs. Set
+  // `relatedList: 'text'` to list the text of each element instead, links or
+  // not.
   customTests: 0,
   customRules: [], // Rulebuilder. Provide an array of objects:
   /**

@@ -63,7 +63,7 @@ const testNames = {
 	LINK_EMPTY_NO_LABEL: 'Dieser Link benötigt eine Beschriftung',
 	LINK_UNPRONOUNCEABLE: 'Dieser Link ist nicht aussprechbar',
 	LINK_FILE_EXT: 'Link führt zu einer Datei ohne vorherigen Hinweis',
-	LINK_IDENTICAL_NAME: 'Mehrere Links mit demselben Text führen zu verschiedenen Seiten',
+	LINK_IDENTICAL_NAME: 'Links mit demselben Namen führen zu verschiedenen URLs',
 	LINK_IMAGE_ALT: 'Beschreibt dieser Alt-Text den Link oder das Bild?',
 	LINK_IMAGE_ALT_AND_TEXT: 'Ergibt dieser Alt-Text im Kontext dieses Links Sinn?',
 	LINK_IMAGE_LONG_ALT: 'Kann dieser verlinkte Alt-Text kürzer sein?',
@@ -196,7 +196,7 @@ const tips = {
 
 	CONTRAST_WARNING: 'Ein Hintergrundbild oder Farbverlauf verhindert, dass dieses Tool die tatsächliche Hintergrundfarbe sicher bestimmen kann. Nutzen Sie den Farbwähler unten für eine manuelle Prüfung.',
 
-	DUPLICATE_ID: `<p>IDs werden auf dieser Seite für Beschriftungen oder Linkziele verwendet und müssen daher eindeutig sein.</p><p>${why.fix}Ändern Sie diese ID: <code>#%(ID)</code></p><div class="why"><p>In den meisten Content-Management-Systemen stammt sie aus einem Feld namens „name“ oder „id“ in den Elementeigenschaften. In HTML ist sie ein Attribut: <code>&lt;a id="MY-ID"&gt;</code></p></div>`,
+	DUPLICATE_ID: `<p>IDs werden auf dieser Seite für Beschriftungen oder Linkziele verwendet und müssen daher eindeutig sein.</p><p>${why.fix}Ändern Sie diese ID: <code>#%(ID)</code></p><div class="why"><p>In den meisten Content-Management-Systemen stammt sie aus einem Feld namens „name“ oder „id“ in den Elementeigenschaften. In HTML ist sie ein Attribut: <code>&lt;a id="MY-ID"&gt;</code></p><p><strong>Betroffene Elemente:</strong></p><div class="ed11y-related"></div></div>`,
 
 	DUPLICATE_TITLE: `<p>${why.fix}Löschen Sie den Linktext oder das <code>title</code>-Attribut.</p><div class="why"><p>Tipp: <code>title</code>-Tooltips erscheinen nur, wenn man mit der Maus darüberfährt. Auf dem Smartphone oder bei der Navigation per Tastatur sind sie nicht sichtbar, daher sehen viele Nutzende sie nie. Sie sollten niemals eindeutige oder wichtige Informationen enthalten.</p></div>`,
 
@@ -273,7 +273,7 @@ const tips = {
 
 	LINK_FILE_EXT: `<p><strong>Linktext:</strong> <i>%(TEXT)</i></p><p>Dieser Link führt ohne Hinweis zu einem PDF oder einer herunterladbaren Datei (z. B. MP3, Zip, Word-Dokument).</p><p>${why.fix}Verwenden Sie Text oder ein Icon, um im Linktext <a href="https://itmaybejj.github.io/linkpurpose/">den Dateityp anzugeben</a>.</p><p class="why">Bei großen Dateien sollten Sie auch die Dateigröße angeben, z. B. „Jahresbericht (PDF, 3 MB)“.</p>`,
 
-	LINK_IDENTICAL_NAME: `<p><strong>Linktext:</strong> <i>%(TEXT)</i></p><p>${why.fix}Formulieren Sie Links zu unterschiedlichen Zielen um, sodass sie die eindeutigen Titel ihrer Ziele verwenden.</p>${why.links}`,
+	LINK_IDENTICAL_NAME: `<p><strong>Gemeinsamer Linktext:</strong> <i>%(TEXT)</i></p><p>${why.fix}Verwenden Sie den Titel oder die Überschrift der Zielseite.</p><div class="why"><p><strong>URLs:</strong></p><div class="ed11y-related"></div></div>`,
 
 	LINK_IMAGE_ALT: `<p><strong>Alt-Text:</strong> <i>%(ALT_TEXT)</i></p><p>${why.fix}Verwenden Sie den Titel des Linkziels als Alt-Text für verlinkte Bilder.</p>${why.imageLinks}`,
 
@@ -443,10 +443,12 @@ const interfaceStrings = {
 	issueContent: 'Inhaltsproblem',
 	issueDeveloper: 'Entwicklungsproblem',
 	issueTemplate: 'Vorlagenproblem',
+	issueSEO: 'SEO-Problem',
 	linkBrokenBadge: 'Defekter Link',
 	linkManualBadge: 'Diesen Link prüfen',
 	linkHiddenBadge: 'Ausgeblendete Linkmeldung',
 	linkJumpTitle: 'Zur Meldung springen',
+	relatedNext: 'Nächsten hervorheben',
 	linkStatusBroken: 'Defekt',
 	linkStatusUnpublished: 'Unveröffentlicht',
 	linkStatusMarkedBroken: 'Als defekt markiert',

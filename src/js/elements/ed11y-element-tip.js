@@ -9,6 +9,7 @@ import {
   initializeContrastTools,
 } from '../../sa11y-js/contrast/ui-tools.js';
 import sprite from './sprite.js';
+import { drawRelated } from '../core/related.js';
 import { UI } from '../core/ui.js';
 import { State } from '../../sa11y-js/core/state.js';
 import { linkTypes, isLinkResult, isSeoResult, isManualLink } from '../utils/result-types.js';
@@ -124,6 +125,7 @@ export class Ed11yElementTip extends HTMLElement {
     UI.uniqueId++;
     contentTitle.setAttribute('id', `ed11y-title-${UI.uniqueId}`);
     this.wrapper.setAttribute('aria-labelledby', `ed11y-title-${UI.uniqueId}`);
+    drawRelated(this.result, content);
     if (this.result.contrastDetails) {
       const contrastDiv = document.createElement('div');
       contrastDiv.classList.add('ed11y-contrast-tools');

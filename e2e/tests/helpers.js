@@ -50,3 +50,23 @@ export async function clickPanel(page, selector) {
     document.querySelector('ed11y-element-panel').shadowRoot.querySelector(sel).click();
   }, selector);
 }
+
+// Same naming rule as the UMD builds in scripts/build.js.
+const globalName = (code) => `Ed11yLang${code.charAt(0).toUpperCase()}${code.slice(1)}`;
+
+/** Serves all_tests.htm with the given language bundle in place of English. */
+export async function useLanguage(page, code) {
+  await page.route('**/tests/all_tests.htm', async (route) => {
+    const response = await route.fetch();
+    const original = await response.text();
+    const loader = '<script src="../dist/js/ed11y.umd.js"></script>';
+    const option = 'lang: Ed11yLangEn.lang,';
+    if (!original.includes(loader) || !original.includes(option)) {
+      throw new Error('all_tests.htm no longer loads Editoria11y the way this spec expects');
+    }
+    const body = original
+      .replace(loader, `${loader}\n<script src="../dist/js/lang/${code}.umd.js"></script>`)
+      .replace(option, `lang: window['${globalName(code)}'].lang,`);
+    await route.fulfill({ response, body });
+  });
+}

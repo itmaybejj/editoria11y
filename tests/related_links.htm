@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Alerts about several links</title>
+	<link href="./tests.css" rel="stylesheet">
+	<link href="../dist/css/editoria11y.css" rel="stylesheet">
+	<style>
+		.gap { min-height: 90vh; }
+	</style>
+</head>
+<body>
+<main>
+	<h1>Alerts about several links</h1>
+	<p>
+		Links with the same text that go to different places. The tip lists every
+		destination, outlines the links and steps through them. Append
+		<code>?editable</code> to test the outlines drawn over editable content.
+		Elements that share an ID are outlined and stepped through too.
+	</p>
+	<!-- One alert: a language switcher, then two links to one other place. -->
+	<p class="switcher"><a href="/zh-hant/node/1">中文</a></p>
+	<div class="gap"></div>
+	<p class="survey"><a href="https://www.Example.com/survey/"><strong>中文</strong></a></p>
+	<div class="gap"></div>
+	<p class="survey-again"><a href="http://example.com/survey">中文</a></p>
+	<!-- The second destination was already linked under other text. -->
+	<p class="report"><a href="https://example.com/a">Annual report</a></p>
+	<p class="other-name"><a href="https://example.com/b">Budget</a></p>
+	<p class="report-again"><a href="https://example.com/b">Annual report</a></p>
+	<!-- Only web addresses are offered as links. -->
+	<p class="contact"><a href="https://example.com/contact">Contact the office</a></p>
+	<p class="contact-mail"><a href="mailto:office@example.com">Contact the office</a></p>
+	<!-- Nothing to report. -->
+	<p class="relative"><a href="/tests/pass.htm">Passing page</a></p>
+	<p class="absolute"><a id="absolute" href="">Passing page</a></p>
+	<p class="unreachable"><a href="https://example.com/c" aria-hidden="true" tabindex="-1">Read the minutes</a></p>
+	<p class="reachable"><a href="https://example.com/d">Read the minutes</a></p>
+	<p class="builtin"><a href="https://example.com/e">constructor</a></p>
+	<!-- The second link starts out of sight. -->
+	<p class="shown"><a href="https://example.com/f">Meeting agenda</a></p>
+	<details class="closed"><summary>Older meetings</summary><p><a href="https://example.com/g">Meeting agenda</a></p></details>
+	<p class="unseen" hidden><a href="https://example.com/h">Meeting agenda</a></p>
+	<!-- Bookmarks on this page may share a name: footnotes, section links, full URLs. -->
+	<p class="note-down" id="ref1">A point <a href="#note1">[ft1]</a></p>
+	<p class="note-up" id="note1"><a href="#ref1">[ft1]</a> A footnote.</p>
+	<p class="section-one" id="one"><a href="#two">Next section</a></p>
+	<p class="section-two" id="two"><a href="#one">Next section</a></p>
+	<p class="full-url"><a href="/tests/related_links.htm#one">Overview</a> <a href="#two">Overview</a></p>
+	<p class="bookmark-and-page"><a href="#one">Turtles</a> <a href="https://example.com/turtles">Turtles</a></p>
+	<!-- Bookmarks on other pages, and app routes, still count. -->
+	<p class="other-page-first"><a href="/tests/links.htm#a">Billing</a></p>
+	<p class="other-page"><a href="/tests/links.htm#b">Billing</a></p>
+	<p class="route-first"><a href="#/settings">Preferences</a></p>
+	<p class="route"><a href="#/account">Preferences</a></p>
+	<!-- Duplicate IDs something refers to: one alert for each element after the first. -->
+	<p class="id-label"><label for="shared-field">Turtle name</label></p>
+	<p class="id-first"><input id="shared-field" type="text"></p>
+	<p class="id-second"><span id="shared-field">Second</span></p>
+	<p class="id-third"><span id="shared-field">Third</span></p>
+	<!-- These are links, but their addresses are not the problem. -->
+	<p class="id-link-first"><a id="shared-anchor" href="https://example.com/i">Turtle habitats</a></p>
+	<p class="id-link-second"><a id="shared-anchor" href="https://example.com/j">Turtle diets</a></p>
+	<p class="id-jump"><a href="#shared-anchor">Jump to the turtles</a></p>
+	<!-- Rows with the same text, long text, and an image. -->
+	<p class="id-same-first"><span id="shared-text">Same text</span> <a href="#shared-text">Jump to the text</a></p>
+	<p class="id-same-second"><span id="shared-text">Same text</span></p>
+	<p class="id-image"><a id="shared-long" href="https://example.com/k"><img alt="A turtle basking" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="40" height="40"></a> <a href="#shared-long">Jump to the photo</a></p>
+	<p class="id-long"><span id="shared-long">Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle</span></p>
+	<!-- Both in one button, which the alert is attached to: the second is still the flagged one. -->
+	<p class="id-button-label" aria-labelledby="shared-button">Turtle controls</p>
+	<button type="button"><span class="id-button-first"><span id="shared-button">Feed</span></span> <span class="id-button-second"><span id="shared-button">Walk</span></span></button>
+	<!-- The same ID in a shadow root is a separate group. -->
+	<div class="id-shadow"></div>
+	<div class="gap"></div>
+</main>
+
+<script src="../dist/js/ed11y.umd.js"></script>
+<script src="../dist/js/lang/en.umd.js"></script>
+<script>
+	document.getElementById('absolute').href = `${window.location.origin}/tests/pass.htm`;
+	document.querySelector('.id-shadow').attachShadow({ mode: 'open' }).innerHTML =
+		'<label for="shared-field">Shadow name</label><input id="shared-field"><span id="shared-field">Shadow second</span>';
+	const editable = window.location.search.includes('editable');
+	if (editable) {
+		document.querySelector('main').setAttribute('contenteditable', 'true');
+	}
+	const ed11y = new Ed11y.Ed11y({
+		alertMode: 'assertive',
+		checkRoot: 'main',
+		lang: Ed11yLangEn.lang,
+		inlineAlerts: !editable,
+		autoDetectShadowComponents: true,
+		developerPlugin: true,
+		checks: { LINK_IDENTICAL_NAME: { dismissAll: true }, DUPLICATE_ID: true },
+	});
+</script>
+</body>
+</html>

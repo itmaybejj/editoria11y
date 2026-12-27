@@ -2,9 +2,9 @@ import { UI } from '../core/ui.js';
 import { State } from '../../sa11y-js/core/state.js';
 import { defaults } from './defaults.js';
 
-// Result types pushed by external link checkers through the `customTests`
-// handshake (see defaults.js). They ride the normal result
-// pipeline but get their own toggle styling, tip badge and action buttons:
+// Result types. The link checker added complexity.
+// Types pushed by external link checkers through the `customTests`
+// handshake (see defaults.js).
 //
 //   link        The checker found the target broken. Counted as an issue and
 //               painted immediately.
@@ -41,6 +41,12 @@ export const isLinkResult = (result) =>
 // colors. Broken links can be marked OK, but still read as errors.
 export const isWarningStyled = (result) =>
   result?.type !== 'error' && linkTypes[result?.type]?.severity !== 'error';
+
+// Whether a test title is phrased as a question, in any bundled language;
+// warnings with one get a "?" glyph. U+061F is the Arabic question mark. Greek
+// uses a semicolon, so that one only counts at the end. Always returns a boolean, as
+// classList.toggle() treats an undefined force argument as "flip the class".
+export const isQuestion = (title) => /[?？\u061F]|[;\u037E]\s*$/.test(title ?? '');
 
 export const isManualLink = (result) => result?.type === 'linkManual';
 
