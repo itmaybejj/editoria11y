@@ -17,6 +17,7 @@
 		Links with the same text that go to different places. The tip lists every
 		destination, outlines the links and steps through them. Append
 		<code>?editable</code> to test the outlines drawn over editable content.
+		Elements that share an ID are outlined and stepped through too.
 	</p>
 	<!-- One alert: a language switcher, then two links to one other place. -->
 	<p class="switcher"><a href="/zh-hant/node/1">中文</a></p>
@@ -53,6 +54,22 @@
 	<p class="other-page"><a href="/tests/links.htm#b">Billing</a></p>
 	<p class="route-first"><a href="#/settings">Preferences</a></p>
 	<p class="route"><a href="#/account">Preferences</a></p>
+	<!-- Duplicate IDs something refers to: one alert for each element after the first. -->
+	<p class="id-label"><label for="shared-field">Turtle name</label></p>
+	<p class="id-first"><input id="shared-field" type="text"></p>
+	<p class="id-second"><span id="shared-field">Second</span></p>
+	<p class="id-third"><span id="shared-field">Third</span></p>
+	<!-- These are links, but their addresses are not the problem. -->
+	<p class="id-link-first"><a id="shared-anchor" href="https://example.com/i">Turtle habitats</a></p>
+	<p class="id-link-second"><a id="shared-anchor" href="https://example.com/j">Turtle diets</a></p>
+	<p class="id-jump"><a href="#shared-anchor">Jump to the turtles</a></p>
+	<!-- Rows with the same text, long text, and an image. -->
+	<p class="id-same-first"><span id="shared-text">Same text</span> <a href="#shared-text">Jump to the text</a></p>
+	<p class="id-same-second"><span id="shared-text">Same text</span></p>
+	<p class="id-image"><a id="shared-long" href="https://example.com/k"><img alt="A turtle basking" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" width="40" height="40"></a> <a href="#shared-long">Jump to the photo</a></p>
+	<p class="id-long"><span id="shared-long">Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle Turtle</span></p>
+	<!-- The same ID in a shadow root is a separate group. -->
+	<div class="id-shadow"></div>
 	<div class="gap"></div>
 </main>
 
@@ -60,6 +77,8 @@
 <script src="../dist/js/lang/en.umd.js"></script>
 <script>
 	document.getElementById('absolute').href = `${window.location.origin}/tests/pass.htm`;
+	document.querySelector('.id-shadow').attachShadow({ mode: 'open' }).innerHTML =
+		'<label for="shared-field">Shadow name</label><input id="shared-field"><span id="shared-field">Shadow second</span>';
 	const editable = window.location.search.includes('editable');
 	if (editable) {
 		document.querySelector('main').setAttribute('contenteditable', 'true');
@@ -69,7 +88,9 @@
 		checkRoot: 'main',
 		lang: Ed11yLangEn.lang,
 		inlineAlerts: !editable,
-		checks: { LINK_IDENTICAL_NAME: { dismissAll: true } },
+		autoDetectShadowComponents: true,
+		developerPlugin: true,
+		checks: { LINK_IDENTICAL_NAME: { dismissAll: true }, DUPLICATE_ID: true },
 	});
 </script>
 </body>

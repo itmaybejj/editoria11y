@@ -1674,12 +1674,12 @@ ed11y-element-result[data-ed11y-open="true"] {
 		text-underline-offset: 3px;
 	}
 
-	/* Alerts about several elements: their addresses, and a button to step through them. */
+	/* Alerts about several elements: their addresses or text, and a button to step through them. */
 	.ed11y-related {
 		margin-block: 1em;
 	}
 
-	.ed11y-related-urls {
+	.ed11y-related-list {
 		max-height: 8.5em;
 		padding-inline-start: 0;
 		margin-block: -0.5em 0.75em;
@@ -1700,10 +1700,10 @@ ed11y-element-result[data-ed11y-open="true"] {
 		}
 	}
 
-	.ed11y-related-url {
+	.ed11y-related-label {
 		font-size: 0.9em;
 		overflow-wrap: anywhere;
-		/* An address reads left to right in every language. */
+		/* Addresses and page text keep their own direction in every language. */
 		unicode-bidi: plaintext;
 	}
 

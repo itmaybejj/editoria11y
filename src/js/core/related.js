@@ -1,9 +1,12 @@
 // Alerts about several elements at once: results that carry
 // `relatedElements`, an array holding every element of the group in page
-// order, the flagged one included. The tip lists their addresses if they are
-// all links, outlines the group, and steps through it.
+// order, the flagged one included. The tip outlines the group and steps
+// through it. It also lists their addresses if they are all links, or the text
+// of each element if the result sets `relatedList: 'text'`.
 import Lang from '../../sa11y-js/utils/lang.js';
 import { State } from '../../sa11y-js/core/state.js';
+import { computeAccessibleName } from '../../sa11y-js/utils/computeAccessibleName.js';
+import { removeWhitespace, truncateString } from '../../sa11y-js/utils/utils.js';
 import { isWarningStyled } from '../utils/result-types.js';
 import { firstVisibleParent, resetClass, visible } from '../utils/utils.js';
 import { createHighlight, positionHighlight, updateTipLocations } from './run.js';
@@ -12,6 +15,9 @@ import { UI } from './ui.js';
 const RELATED_RING = 'ed11y-ring-related';
 // The same outline where a class cannot be set.
 const RELATED_OUTLINE = '3px dashed var(--ed11y-primary, #276499)';
+
+// Longest element text shown in a list.
+const MAX_TEXT = 100;
 
 // The group of the open tip: { result, tip, elements, current, anchor, marks }.
 let group = null;
@@ -34,50 +40,74 @@ const linkUrl = (el) => (el.matches('a[href]') && typeof el.href === 'string' ? 
 
 const displayUrl = (url) => url.replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 
-const buildUrlList = (elements) => {
-  const list = document.createElement('ul');
-  list.classList.add('ed11y-related-urls');
-  const urls = new Map(elements.map((el) => [displayUrl(linkUrl(el)), linkUrl(el)]));
-  for (const [text, url] of urls) {
-    const item = document.createElement('li');
-    item.dataset.url = text;
-    // The page's own javascript: and app links are shown, not offered.
-    const label = document.createElement(/^https?:/i.test(url) ? 'a' : 'span');
-    label.classList.add('ed11y-related-url');
-    label.textContent = text;
-    if (label.matches('a')) {
-      label.href = url;
-      label.setAttribute('target', '_blank');
-      label.setAttribute('rel', 'noopener noreferrer');
-    }
-    item.append(label);
-    list.append(item);
+// What an element says, or its tag if it says nothing, e.g. "<input>".
+const displayText = (el) =>
+  truncateString(removeWhitespace(computeAccessibleName(el)), MAX_TEXT) || `<${el.localName}>`;
+
+// The elements each row of a list stands for.
+const rowElements = new WeakMap();
+
+const buildRow = (text, elements, url = '') => {
+  const row = document.createElement('li');
+  // The page's own javascript: and app links are shown, not offered.
+  const label = document.createElement(/^https?:/i.test(url) ? 'a' : 'span');
+  label.classList.add('ed11y-related-label');
+  label.textContent = text;
+  if (label.matches('a')) {
+    label.href = url;
+    label.setAttribute('target', '_blank');
+    label.setAttribute('rel', 'noopener noreferrer');
   }
+  row.append(label);
+  rowElements.set(row, new Set(elements));
+  return row;
+};
+
+// One row for each address.
+const urlRows = (elements) => {
+  const groups = new Map();
+  elements.forEach((el) => {
+    const text = displayUrl(linkUrl(el));
+    groups.set(text, [...(groups.get(text) ?? []), el]);
+  });
+  return [...groups].map(([text, group]) => buildRow(text, group, linkUrl(group[0])));
+};
+
+// One row for each element: two may well have the same text.
+const textRows = (elements) => elements.map((el) => buildRow(displayText(el), [el]));
+
+const buildList = (result, elements) => {
+  let rows = [];
+  if (result.relatedList === 'text') rows = textRows(elements);
+  else if (elements.every(linkUrl)) rows = urlRows(elements);
+  if (!rows.length) return null;
+  const list = document.createElement('ul');
+  list.classList.add('ed11y-related-list');
+  list.append(...rows);
   return list;
 };
 
 // Points the tip's list and count at one element of the group. The count
 // starts at the flagged element (`start`), as the list and stepping do.
 const describe = (section, elements, index, start) => {
-  const url = displayUrl(linkUrl(elements[index]));
   const position = ((index - start + elements.length) % elements.length) + 1;
   section.querySelector('.ed11y-related-count').textContent = `${position} / ${elements.length}`;
-  let isListed = false;
-  section.querySelectorAll('.ed11y-related-urls li').forEach((item) => {
-    if (item.dataset.url === url) {
-      isListed = true;
-      item.setAttribute('aria-current', 'true');
+  let currentText = '';
+  section.querySelectorAll('.ed11y-related-list li').forEach((row) => {
+    if (rowElements.get(row)?.has(elements[index])) {
+      currentText = row.textContent;
+      row.setAttribute('aria-current', 'true');
       // Not scrollIntoView(), which would scroll the page too.
-      const list = item.parentElement;
+      const list = row.parentElement;
       if (list.clientHeight) {
         list.scrollTop =
-          item.offsetTop - list.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+          row.offsetTop - list.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
       }
     } else {
-      item.removeAttribute('aria-current');
+      row.removeAttribute('aria-current');
     }
   });
-  section.querySelector('.ed11y-related-status').textContent = isListed ? url : '';
+  section.querySelector('.ed11y-related-status').textContent = currentText;
 };
 
 /**
@@ -96,11 +126,10 @@ export function drawRelated(result, content) {
     content.append(section);
   }
   const start = startIndex(result, elements);
-  if (elements.every(linkUrl)) {
-    // The flagged element's address is listed first; the rest follow in the
-    // order "Highlight next" visits them.
-    section.append(buildUrlList([...elements.slice(start), ...elements.slice(0, start)]));
-  }
+  // The flagged element is listed first; the rest follow in the order
+  // "Highlight next" visits them.
+  const list = buildList(result, [...elements.slice(start), ...elements.slice(0, start)]);
+  if (list) section.append(list);
 
   const step = document.createElement('p');
   step.classList.add('ed11y-related-step');

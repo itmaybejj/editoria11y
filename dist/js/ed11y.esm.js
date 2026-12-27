@@ -908,7 +908,9 @@ function getReferencedDuplicateIds(scope, exclude = "") {
       if (value) for (const id of value.trim().split(/\s+/)) referenced.add(id);
     }
   }
-  return duplicates.filter(([id]) => referenced.has(id)).flatMap(([, group2]) => group2.slice(1)).sort((a, b) => a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
+  return duplicates.filter(([id]) => referenced.has(id)).flatMap(([, group2]) => group2.slice(1).map((element) => ({ element, group: group2 }))).sort(
+    (a, b) => a.element.compareDocumentPosition(b.element) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
+  );
 }
 function isPresentational($el) {
   if (!$el || typeof $el.getAttribute !== "function") return false;
@@ -5259,13 +5261,16 @@ function checkDeveloper() {
     ];
     const exclude = Constants.Exclusions.Container.join(", ");
     scopes.forEach((scope) => {
-      getReferencedDuplicateIds(scope, exclude).forEach(($el) => {
+      getReferencedDuplicateIds(scope, exclude).forEach(({ element: $el, group: group2 }) => {
         pushResult$1({
           test: "DUPLICATE_ID",
           element: $el,
           args: [$el.id],
           dismiss: `${$el.id}${$el.textContent}`,
-          developer: true
+          developer: true,
+          relatedElements: group2,
+          // List what each element says; where links go is not the problem.
+          relatedList: "text"
         });
       });
     });
@@ -6138,7 +6143,9 @@ const defaults = {
   // `ed11yDismissalUpdate`.
   // An alert about several elements can list them, in page order and with
   // its own `element` included, in `relatedElements`: the tip then outlines
-  // them, steps through them and, if all are links, shows their URLs.
+  // them, steps through them and, if all are links, shows their URLs. Set
+  // `relatedList: 'text'` to list the text of each element instead, links or
+  // not.
   customTests: 0,
   customRules: [],
   // Rulebuilder. Provide an array of objects:
@@ -7971,6 +7978,7 @@ function checkCustomRuleset() {
 }
 const RELATED_RING = "ed11y-ring-related";
 const RELATED_OUTLINE = "3px dashed var(--ed11y-primary, #276499)";
+const MAX_TEXT = 100;
 let group = null;
 const relatedElements = (result) => {
   const elements2 = Array.isArray(result?.relatedElements) ? result.relatedElements.filter((el) => el?.isConnected) : [];
@@ -7982,44 +7990,58 @@ const startIndex = (result, elements2) => Math.max(
 );
 const linkUrl = (el) => el.matches("a[href]") && typeof el.href === "string" ? el.href : "";
 const displayUrl = (url2) => url2.replace(/^https?:\/\//i, "").replace(/\/+$/, "");
-const buildUrlList = (elements2) => {
-  const list = document.createElement("ul");
-  list.classList.add("ed11y-related-urls");
-  const urls = new Map(elements2.map((el) => [displayUrl(linkUrl(el)), linkUrl(el)]));
-  for (const [text, url2] of urls) {
-    const item = document.createElement("li");
-    item.dataset.url = text;
-    const label = document.createElement(/^https?:/i.test(url2) ? "a" : "span");
-    label.classList.add("ed11y-related-url");
-    label.textContent = text;
-    if (label.matches("a")) {
-      label.href = url2;
-      label.setAttribute("target", "_blank");
-      label.setAttribute("rel", "noopener noreferrer");
-    }
-    item.append(label);
-    list.append(item);
+const displayText = (el) => truncateString(removeWhitespace(computeAccessibleName(el)), MAX_TEXT) || `<${el.localName}>`;
+const rowElements = /* @__PURE__ */ new WeakMap();
+const buildRow = (text, elements2, url2 = "") => {
+  const row = document.createElement("li");
+  const label = document.createElement(/^https?:/i.test(url2) ? "a" : "span");
+  label.classList.add("ed11y-related-label");
+  label.textContent = text;
+  if (label.matches("a")) {
+    label.href = url2;
+    label.setAttribute("target", "_blank");
+    label.setAttribute("rel", "noopener noreferrer");
   }
+  row.append(label);
+  rowElements.set(row, new Set(elements2));
+  return row;
+};
+const urlRows = (elements2) => {
+  const groups = /* @__PURE__ */ new Map();
+  elements2.forEach((el) => {
+    const text = displayUrl(linkUrl(el));
+    groups.set(text, [...groups.get(text) ?? [], el]);
+  });
+  return [...groups].map(([text, group2]) => buildRow(text, group2, linkUrl(group2[0])));
+};
+const textRows = (elements2) => elements2.map((el) => buildRow(displayText(el), [el]));
+const buildList = (result, elements2) => {
+  let rows = [];
+  if (result.relatedList === "text") rows = textRows(elements2);
+  else if (elements2.every(linkUrl)) rows = urlRows(elements2);
+  if (!rows.length) return null;
+  const list = document.createElement("ul");
+  list.classList.add("ed11y-related-list");
+  list.append(...rows);
   return list;
 };
 const describe = (section, elements2, index, start) => {
-  const url2 = displayUrl(linkUrl(elements2[index]));
   const position = (index - start + elements2.length) % elements2.length + 1;
   section.querySelector(".ed11y-related-count").textContent = `${position} / ${elements2.length}`;
-  let isListed = false;
-  section.querySelectorAll(".ed11y-related-urls li").forEach((item) => {
-    if (item.dataset.url === url2) {
-      isListed = true;
-      item.setAttribute("aria-current", "true");
-      const list = item.parentElement;
+  let currentText = "";
+  section.querySelectorAll(".ed11y-related-list li").forEach((row) => {
+    if (rowElements.get(row)?.has(elements2[index])) {
+      currentText = row.textContent;
+      row.setAttribute("aria-current", "true");
+      const list = row.parentElement;
       if (list.clientHeight) {
-        list.scrollTop = item.offsetTop - list.offsetTop - (list.clientHeight - item.offsetHeight) / 2;
+        list.scrollTop = row.offsetTop - list.offsetTop - (list.clientHeight - row.offsetHeight) / 2;
       }
     } else {
-      item.removeAttribute("aria-current");
+      row.removeAttribute("aria-current");
     }
   });
-  section.querySelector(".ed11y-related-status").textContent = isListed ? url2 : "";
+  section.querySelector(".ed11y-related-status").textContent = currentText;
 };
 function drawRelated(result, content) {
   const elements2 = relatedElements(result);
@@ -8031,9 +8053,8 @@ function drawRelated(result, content) {
     content.append(section);
   }
   const start = startIndex(result, elements2);
-  if (elements2.every(linkUrl)) {
-    section.append(buildUrlList([...elements2.slice(start), ...elements2.slice(0, start)]));
-  }
+  const list = buildList(result, [...elements2.slice(start), ...elements2.slice(0, start)]);
+  if (list) section.append(list);
   const step = document.createElement("p");
   step.classList.add("ed11y-related-step");
   const button = document.createElement("button");
@@ -11267,7 +11288,7 @@ const tips = {
   BTN_ROLE_IN_NAME: `<p><strong>Label for screen readers:</strong> <i>%(TEXT)</i></p><p>Screen readers use the word "button" to announce they are describing a button, so this word is repetitive.</p><p>${why.fix}The button's label should match its action. If the visible label is an icon instead of text, label the button with the icon's meaning, e.g. "Play," "Search" or "Menu."</p>`,
   BTN_UNPRONOUNCEABLE: `<p><strong>Button text:</strong> <i>%(TEXT)</i></p><p>${why.fix}Add text, a title or an aria-label describing what it does.</p><div class="why"><p>Tip: screen readers cannot describe buttons that only contain spaces or symbols. They either fall silent ("Button, [...awkward pause where the button label should be...]"), or read the name of the symbol.</p></div>`,
   CONTRAST_WARNING: "A background image or gradient means this checker is not sure what color is behind this text. Use the color picker below to check manually.",
-  DUPLICATE_ID: `<p>IDs are being used on this page for labels or link targets, which means they must be unique.</p><p>${why.fix}Change this ID: <code>#%(ID)</code></p><div class="why"><p>In most content management systems, this comes from a field called "name" or "id" in the element properties. In HTML, it is an attribute: <code>&lt;a id="MY-ID"&gt;</code></p></div>`,
+  DUPLICATE_ID: `<p>IDs are being used on this page for labels or link targets, which means they must be unique.</p><p>${why.fix}Change this ID: <code>#%(ID)</code></p><div class="why"><p>In most content management systems, this comes from a field called "name" or "id" in the element properties. In HTML, it is an attribute: <code>&lt;a id="MY-ID"&gt;</code></p><p><strong>Affected links:</strong></p><div class="ed11y-related"></div></div>`,
   DUPLICATE_TITLE: `<p>${why.fix}Delete the link's text or <code>title</code> attribute.</p><div class="why"><p>Tip: <code>title</code> tooltips only appear when hovering with a mouse. They cannot be seen when navigating on a phone or with a keyboard, so many users will never see them. They should never contain unique or important information.</p></div>`,
   EMBED_AUDIO: `<p>This checker cannot tell whether an audio player has a transcript, or tell if the transcript is accurate.</p><p>${why.fix}Check to make sure that a <a href="https://www.w3.org/WAI/media/av/transcribing/">transcript or text alternative</a> is available, and make sure speakers and meaningful sound effects are accurately identified.</p>`,
   EMBED_DATA_VIZ: `<p>Embedded visualization widgets are often difficult or impossible for assistive devices to operate, can be difficult to understand for readers with low vision or colorblindness, and may require extensive horizontal scrolling on phones.</p>	<p>${why.fix}Unless this particular embed has high visual contrast, can be operated by a keyboard <strong><em>and</em></strong> described by a screen reader, add an equivalent, alternate format such as a text description, data table or downloadable spreadsheet.</p>`,

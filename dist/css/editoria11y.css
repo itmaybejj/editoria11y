@@ -1529,7 +1529,7 @@ button.ed11y-jump:hover .toggle-count {
   margin-block: 1em;
 }
 
-.ed11y-tip-wrapper .ed11y-related-urls {
+.ed11y-tip-wrapper .ed11y-related-list {
   max-height: 8.5em;
   margin-block: -.5em .75em;
   padding-inline-start: 0;
@@ -1537,20 +1537,20 @@ button.ed11y-jump:hover .toggle-count {
   overflow-y: auto;
 }
 
-.ed11y-tip-wrapper .ed11y-related-urls li {
+.ed11y-tip-wrapper .ed11y-related-list li {
   border-inline-start: 4px solid #0000;
   margin: 0;
   padding: 2px 8px 5px;
 }
 
-.ed11y-tip-wrapper .ed11y-related-urls li[aria-current] {
+.ed11y-tip-wrapper .ed11y-related-list li[aria-current] {
   background: var(--ed11y-code, #cbd8f3);
   color: #000;
   border-inline-start-color: var(--ed11y-primary, #276499);
   font-weight: 600;
 }
 
-.ed11y-tip-wrapper .ed11y-related-url {
+.ed11y-tip-wrapper .ed11y-related-label {
   overflow-wrap: anywhere;
   unicode-bidi: plaintext;
   font-size: .9em;

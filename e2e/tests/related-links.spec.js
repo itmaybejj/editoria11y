@@ -1,6 +1,6 @@
-// Alerts about several links at once (LINK_IDENTICAL_NAME): which links are
-// flagged, and the tip's list of destinations, outlines and "Highlight next"
-// button. See tests/related_links.htm.
+// Alerts about several elements at once (LINK_IDENTICAL_NAME, DUPLICATE_ID):
+// which are flagged, and the tip's list of destinations, outlines and
+// "Highlight next" button. See tests/related_links.htm.
 import { expect, test } from '@playwright/test';
 import { gotoPainted } from './helpers.js';
 
@@ -44,9 +44,9 @@ const readGroup = (page) =>
     const outlined = (cls) =>
       [...document.querySelectorAll(`main .${cls}`)].map((el) => el.closest('[class]:not(a)').className);
     return {
-      urls: [...tip.querySelectorAll('.ed11y-related-urls li')].map((li) => li.textContent.trim()),
-      hrefs: [...tip.querySelectorAll('.ed11y-related-urls a')].map((a) => a.getAttribute('href')),
-      current: tip.querySelector('.ed11y-related-urls [aria-current="true"]')?.textContent.trim(),
+      urls: [...tip.querySelectorAll('.ed11y-related-list li')].map((li) => li.textContent.trim()),
+      hrefs: [...tip.querySelectorAll('.ed11y-related-list a')].map((a) => a.getAttribute('href')),
+      current: tip.querySelector('.ed11y-related-list [aria-current="true"]')?.textContent.trim(),
       count: tip.querySelector('.ed11y-related-count')?.textContent.trim(),
       strong: outlined('ed11y-ring-yellow'),
       dashed: outlined('ed11y-ring-related'),
@@ -209,6 +209,131 @@ test.describe('Links with the same text', () => {
     const group = await readGroup(page);
     expect(group.urls, 'no URL list unless all are links').toEqual([]);
     expect(group.count).toBe('1 / 2');
+  });
+});
+
+test.describe('Elements with the same ID', () => {
+  const openIdTip = async (page, text) => {
+    await page.evaluate((t) => {
+      const result = Ed11y.State.results.find(
+        (r) => r.test === 'DUPLICATE_ID' && r.element.textContent === t,
+      );
+      result.toggle.shadowRoot.querySelector('.toggle').click();
+    }, text);
+    await page.waitForSelector(OPEN_TIP, PRESENT);
+    await page.waitForTimeout(TIP_SETTLED);
+  };
+
+  /** The tip's count and list, and the containers of the outlined elements. */
+  const readIdGroup = (page) =>
+    page.evaluate((sel) => {
+      const tip = document.querySelector(sel).shadowRoot;
+      const outlined = (cls) =>
+        [...document.querySelectorAll(`main .${cls}`)].map((el) => el.parentElement.className);
+      return {
+        list: [...tip.querySelectorAll('.ed11y-related-list li')].map((li) => li.textContent),
+        links: tip.querySelectorAll('.ed11y-related-list a').length,
+        current: [...tip.querySelectorAll('.ed11y-related-list li')].findIndex((li) =>
+          li.matches('[aria-current="true"]'),
+        ),
+        count: tip.querySelector('.ed11y-related-count')?.textContent.trim(),
+        strong: outlined('ed11y-ring-red'),
+        dashed: outlined('ed11y-ring-related'),
+      };
+    }, OPEN_TIP);
+
+  test('flags every element after the first', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    const found = await page.evaluate(() =>
+      Ed11y.State.results
+        .filter((r) => r.test === 'DUPLICATE_ID')
+        .map((r) => r.element.textContent)
+        .sort(),
+    );
+    expect(found).toEqual(['Same text', 'Second', 'Shadow second', 'Third', 'Turtle '.repeat(40).trim(), 'Turtle diets']);
+  });
+
+  test('outlines and steps through the group, first element included', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    await openIdTip(page, 'Second');
+    expect(await readIdGroup(page)).toEqual({
+      list: ['Second', 'Third', '<input>'],
+      links: 0,
+      current: 0,
+      count: '1 / 3',
+      strong: ['id-second'],
+      dashed: ['id-first', 'id-third'],
+    });
+    const steps = [];
+    for (let i = 0; i < 3; i++) {
+      await next(page);
+      const { strong, count, current } = await readIdGroup(page);
+      steps.push([strong.join(), count, current]);
+    }
+    expect(steps).toEqual([
+      ['id-third', '2 / 3', 1],
+      ['id-first', '3 / 3', 2],
+      ['id-second', '1 / 3', 0],
+    ]);
+    await closeTip(page);
+    await expect(page.locator('.ed11y-ring-red, .ed11y-ring-related')).toHaveCount(0);
+  });
+
+  test('lists the text of links, not their URLs', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    await openIdTip(page, 'Turtle diets');
+    expect(await readIdGroup(page)).toEqual({
+      list: ['Turtle diets', 'Turtle habitats'],
+      links: 0,
+      current: 0,
+      count: '1 / 2',
+      strong: ['id-link-second'],
+      dashed: ['id-link-first'],
+    });
+  });
+
+  test('gives elements with the same text a row each', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    await openIdTip(page, 'Same text');
+    let group = await readIdGroup(page);
+    expect(group.list).toEqual(['Same text', 'Same text']);
+    expect(group.current).toBe(0);
+    await next(page);
+    group = await readIdGroup(page);
+    expect(group.current, 'only the row of the outlined element is current').toBe(1);
+  });
+
+  test('uses alt text, and shortens long text', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    await openIdTip(page, 'Turtle '.repeat(40).trim());
+    const { list } = await readIdGroup(page);
+    expect(list[0]).toMatch(/^Turtle Turtle .*\.\.\.$/);
+    expect(list[0].length).toBeLessThan(110);
+    expect(list[1]).toBe('A turtle basking');
+  });
+
+  test('puts the list in the message, under its heading', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    await openIdTip(page, 'Second');
+    await expect(page.locator(`${OPEN_TIP} .why .ed11y-related-list`)).toHaveCount(1);
+  });
+
+  test('keeps the group inside its shadow root', async ({ page }) => {
+    await gotoPainted(page, PAGE);
+    await openIdTip(page, 'Shadow second');
+    expect((await readIdGroup(page)).count).toBe('1 / 2');
+    const ringed = () =>
+      page.evaluate(() => {
+        const root = document.querySelector('.id-shadow').shadowRoot;
+        return ['ed11y-ring-red', 'ed11y-ring-related'].map((cls) =>
+          [...root.querySelectorAll(`.${cls}`)].map((el) => el.localName).join(),
+        );
+      });
+    expect(await ringed()).toEqual(['span', 'input']);
+    await next(page);
+    expect(await ringed()).toEqual(['input', 'span']);
+    await closeTip(page);
+    expect(await ringed()).toEqual(['', '']);
   });
 });
 
