@@ -333,12 +333,11 @@ export const interfaceStrings = {
 	issueContent: 'Content issue',
 	issueDeveloper: 'Developer issue',
 	issueTemplate: 'Template issue',
-	issueSEO: 'SEO issue', // Translate to "Search issue" in languages without SEO acronym usage
+	issueSEO: 'SEO issue',
 	linkBrokenBadge: 'Broken link',
 	linkManualBadge: 'Check this link',
 	linkHiddenBadge: 'Hidden link alert',
 	linkJumpTitle: 'Jump to alert',
-	relatedUrls: 'URLs:',
 	relatedNext: 'Highlight next',
 	linkStatusBroken: 'Broken',
 	linkStatusUnpublished: 'Unpublished',

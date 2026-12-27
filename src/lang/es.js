@@ -60,7 +60,7 @@ const testNames = {
 	LINK_EMPTY_NO_LABEL: 'Este enlace necesita una etiqueta',
 	LINK_UNPRONOUNCEABLE: 'Este enlace no se puede pronunciar',
 	LINK_FILE_EXT: 'El enlace apunta a un archivo sin advertencia',
-	LINK_IDENTICAL_NAME: 'Varios enlaces con el mismo texto dirigen a páginas diferentes',
+	LINK_IDENTICAL_NAME: 'Varios enlaces con el mismo nombre dirigen a URL diferentes',
 	LINK_IMAGE_ALT: '¿Este texto alternativo describe el enlace o la imagen?',
 	LINK_IMAGE_ALT_AND_TEXT: '¿Este texto alternativo tiene sentido como parte del enlace?',
 	LINK_IMAGE_LONG_ALT: '¿Puede este texto alternativo vinculado ser más corto?',
@@ -187,7 +187,7 @@ const tips = {
 
 	CONTRAST_WARNING: 'Una imagen de fondo o un degradado impide a este verificador determinar con seguridad el color detrás de este texto. Use el selector de color a continuación para verificar manualmente.',
 
-	DUPLICATE_ID: `<p>Los ID se usan en esta página para etiquetas o destinos de enlace, por lo que deben ser únicos.</p><p>${why.fix}Cambie este ID: <code>#%(ID)</code></p><div class="why"><p>En la mayoría de los sistemas de gestión de contenido, esto proviene de un campo «name» o «id» en las propiedades del elemento. En HTML, es un atributo: <code>&lt;a id="MY-ID"&gt;</code></p></div>`,
+	DUPLICATE_ID: `<p>Los ID se usan en esta página para etiquetas o destinos de enlace, por lo que deben ser únicos.</p><p>${why.fix}Cambie este ID: <code>#%(ID)</code></p><div class="why"><p>En la mayoría de los sistemas de gestión de contenido, esto proviene de un campo «name» o «id» en las propiedades del elemento. En HTML, es un atributo: <code>&lt;a id="MY-ID"&gt;</code></p><p><strong>Elementos afectados:</strong></p><div class="ed11y-related"></div></div>`,
 
 	DUPLICATE_TITLE: `<p>${why.fix}Elimine el texto del enlace o el atributo <code>title</code>.</p><div class="why"><p>Consejo: los textos emergentes de <code>title</code> solo aparecen al pasar el puntero del ratón. No se ven al navegar en un teléfono o con el teclado, por lo que muchas personas nunca los verán. No deben contener información única o importante.</p></div>`,
 
@@ -264,7 +264,7 @@ const tips = {
 
 	LINK_FILE_EXT: `<p><strong>Texto del enlace:</strong> <i>%(TEXT)</i></p><p>Este enlace apunta a un archivo descargable (PDF, MP3, Zip, Word, etc.) sin advertencia.</p><p>${why.fix}Use texto o un icono para <a href="https://itmaybejj.github.io/linkpurpose/">indicar el tipo de archivo</a> en el propio enlace.</p><p class="why">Para archivos grandes, considere incluir el tamaño del archivo. Por ejemplo: «Informe ejecutivo (PDF, 3 MB)»</p>`,
 
-	LINK_IDENTICAL_NAME: `<p><strong>Texto del enlace:</strong> <i>%(TEXT)</i></p><p>${why.fix}Reescriba los enlaces que llevan a diferentes destinos usando los títulos únicos de cada destino.</p>${why.links}`,
+	LINK_IDENTICAL_NAME: `<p><strong>Texto compartido de los enlaces:</strong> <i>%(TEXT)</i></p><p>${why.fix}Use el título o el encabezado de la página de destino.</p><div class="why"><p><strong>URL:</strong></p><div class="ed11y-related"></div></div>`,
 
 	LINK_IMAGE_ALT: `<p><strong>Texto alternativo:</strong> <i>%(ALT_TEXT)</i></p><p>${why.fix}Use el título del destino del enlace como texto alternativo para las imágenes vinculadas.</p>${why.imageLinks}`,
 
@@ -435,11 +435,11 @@ const interfaceStrings = {
 	issueContent: 'Problema de contenido',
 	issueDeveloper: 'Problema de desarrollo',
 	issueTemplate: 'Problema de plantilla',
+	issueSEO: 'Problema de SEO',
 	linkBrokenBadge: 'Enlace roto',
 	linkManualBadge: 'Revise este enlace',
 	linkHiddenBadge: 'Alerta de enlace oculta',
 	linkJumpTitle: 'Ir a la alerta',
-	relatedUrls: 'URL enlazadas:',
 	relatedNext: 'Resaltar el siguiente',
 	linkStatusBroken: 'Roto',
 	linkStatusUnpublished: 'No publicado',
