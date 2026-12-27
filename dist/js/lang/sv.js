@@ -737,6 +737,8 @@ const interfaceStrings = {
   linkManualBadge: "Kontrollera den här länken",
   linkHiddenBadge: "Dold länkvarning",
   linkJumpTitle: "Gå till varningen",
+  relatedUrls: "Länkade webbadresser:",
+  relatedNext: "Markera nästa",
   linkStatusBroken: "Trasig",
   linkStatusUnpublished: "Opublicerad",
   linkStatusMarkedBroken: "Markerad som trasig",

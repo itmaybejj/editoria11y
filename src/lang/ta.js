@@ -351,6 +351,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'இந்தப் பிணைப்பைச் சரிபார்க்கவும்',
 	linkHiddenBadge: 'மறைவான பிணைப்பு எச்சரிக்கை',
 	linkJumpTitle: 'நேராக எச்சரிக்கைக்குச் செல்க',
+	relatedUrls: 'இணைக்கப்பட்ட URLகள்:',
+	relatedNext: 'அடுத்ததைச் சிறப்பித்துக் காட்டு',
 	linkStatusBroken: 'உடைந்தது',
 	linkStatusUnpublished: 'வெளியிடப்படாதது',
 	linkStatusMarkedBroken: 'உடைந்ததெனக் குறிக்கப்பட்டது',

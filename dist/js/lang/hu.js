@@ -725,6 +725,8 @@ const interfaceStrings = {
   linkManualBadge: "Ellenőrizze ezt a linket",
   linkHiddenBadge: "Rejtett linkfigyelmeztetés",
   linkJumpTitle: "Ugrás a figyelmeztetéshez",
+  relatedUrls: "Hivatkozott URL-címek:",
+  relatedNext: "Következő kiemelése",
   linkStatusBroken: "Hibás",
   linkStatusUnpublished: "Közzé nem tett",
   linkStatusMarkedBroken: "Hibásként megjelölve",

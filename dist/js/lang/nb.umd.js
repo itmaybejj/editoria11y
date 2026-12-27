@@ -730,6 +730,8 @@
     linkManualBadge: "Sjekk denne lenken",
     linkHiddenBadge: "Skjult lenkevarsel",
     linkJumpTitle: "Gå til varsel",
+    relatedUrls: "Lenkede URL-er:",
+    relatedNext: "Uthev neste",
     linkStatusBroken: "Brutt",
     linkStatusUnpublished: "Upublisert",
     linkStatusMarkedBroken: "Merket som brutt",

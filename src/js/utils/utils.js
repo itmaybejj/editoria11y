@@ -609,6 +609,7 @@ export function resetResults(incremental) {
   resetClass([
     'ed11y-ring-red',
     'ed11y-ring-yellow',
+    'ed11y-ring-related',
     'ed11y-hidden-highlight',
     'ed11y-warning-inline',
     'ed11y-warning-block',

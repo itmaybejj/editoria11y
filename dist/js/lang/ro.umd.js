@@ -740,6 +740,8 @@
     linkManualBadge: "Verificați acest link",
     linkHiddenBadge: "Alertă de link ascunsă",
     linkJumpTitle: "Mergeți la alertă",
+    relatedUrls: "URL-uri legate:",
+    relatedNext: "Evidențiați următorul",
     linkStatusBroken: "Nefuncțional",
     linkStatusUnpublished: "Nepublicat",
     linkStatusMarkedBroken: "Marcat ca nefuncțional",

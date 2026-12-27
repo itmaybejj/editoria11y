@@ -439,6 +439,8 @@ const interfaceStrings = {
 	linkManualBadge: 'Revise este enlace',
 	linkHiddenBadge: 'Alerta de enlace oculta',
 	linkJumpTitle: 'Ir a la alerta',
+	relatedUrls: 'URL enlazadas:',
+	relatedNext: 'Resaltar el siguiente',
 	linkStatusBroken: 'Roto',
 	linkStatusUnpublished: 'No publicado',
 	linkStatusMarkedBroken: 'Marcado como roto',

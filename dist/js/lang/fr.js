@@ -729,6 +729,8 @@ const interfaceStrings = {
   linkManualBadge: "Vérifiez ce lien",
   linkHiddenBadge: "Alerte de lien masquée",
   linkJumpTitle: "Aller à l’alerte",
+  relatedUrls: "URL liées :",
+  relatedNext: "Surligner le suivant",
   linkStatusBroken: "Brisé",
   linkStatusUnpublished: "Non publié",
   linkStatusMarkedBroken: "Marqué comme brisé",

@@ -730,6 +730,8 @@
     linkManualBadge: "检查此链接",
     linkHiddenBadge: "已隐藏的链接提示",
     linkJumpTitle: "跳转到提示",
+    relatedUrls: "链接的网址：",
+    relatedNext: "突出显示下一个",
     linkStatusBroken: "失效",
     linkStatusUnpublished: "未发布",
     linkStatusMarkedBroken: "已标记为失效",

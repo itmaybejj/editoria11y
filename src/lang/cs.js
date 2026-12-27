@@ -320,6 +320,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'Zkontrolujte tento odkaz',
 	linkHiddenBadge: 'Skryté upozornění na odkaz',
 	linkJumpTitle: 'Přejít na upozornění',
+	relatedUrls: 'Odkazované adresy URL:',
+	relatedNext: 'Zvýraznit další',
 	linkStatusBroken: 'Nefunkční',
 	linkStatusUnpublished: 'Nepublikováno',
 	linkStatusMarkedBroken: 'Označeno jako nefunkční',

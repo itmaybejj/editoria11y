@@ -718,6 +718,8 @@ const interfaceStrings = {
   linkManualBadge: "Patikrinkite šią nuorodą",
   linkHiddenBadge: "Paslėptas nuorodos įspėjimas",
   linkJumpTitle: "Pereiti prie įspėjimo",
+  relatedUrls: "Susieti URL adresai:",
+  relatedNext: "Paryškinti kitą",
   linkStatusBroken: "Neveikianti",
   linkStatusUnpublished: "Nepaskelbta",
   linkStatusMarkedBroken: "Pažymėta kaip neveikianti",

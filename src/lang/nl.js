@@ -345,6 +345,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'Controleer deze link',
 	linkHiddenBadge: 'Verborgen linkmelding',
 	linkJumpTitle: 'Naar melding gaan',
+	relatedUrls: 'Gelinkte URL’s:',
+	relatedNext: 'Volgende markeren',
 	linkStatusBroken: 'Defect',
 	linkStatusUnpublished: 'Niet gepubliceerd',
 	linkStatusMarkedBroken: 'Gemarkeerd als defect',

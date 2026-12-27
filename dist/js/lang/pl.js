@@ -713,6 +713,8 @@ const interfaceStrings = {
   linkManualBadge: "Sprawdź ten link",
   linkHiddenBadge: "Ukryty alert linku",
   linkJumpTitle: "Przejdź do alertu",
+  relatedUrls: "Połączone adresy URL:",
+  relatedNext: "Wyróżnij następny",
   linkStatusBroken: "Uszkodzony",
   linkStatusUnpublished: "Nieopublikowany",
   linkStatusMarkedBroken: "Oznaczony jako uszkodzony",

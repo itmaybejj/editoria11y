@@ -770,6 +770,8 @@
     linkManualBadge: "Diesen Link prüfen",
     linkHiddenBadge: "Ausgeblendete Linkmeldung",
     linkJumpTitle: "Zur Meldung springen",
+    relatedUrls: "Verlinkte URLs:",
+    relatedNext: "Nächsten hervorheben",
     linkStatusBroken: "Defekt",
     linkStatusUnpublished: "Unveröffentlicht",
     linkStatusMarkedBroken: "Als defekt markiert",

@@ -736,6 +736,8 @@
     linkManualBadge: "Verifique esta ligação",
     linkHiddenBadge: "Alerta de ligação oculto",
     linkJumpTitle: "Ir para o alerta",
+    relatedUrls: "URLs ligados:",
+    relatedNext: "Destacar o seguinte",
     linkStatusBroken: "Quebrada",
     linkStatusUnpublished: "Não publicada",
     linkStatusMarkedBroken: "Marcada como quebrada",

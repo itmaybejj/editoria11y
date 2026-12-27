@@ -348,6 +348,8 @@ const interfaceStrings = {
 	linkManualBadge: 'افحص هذا الرابط',
 	linkHiddenBadge: 'تنبيه رابط مخفي',
 	linkJumpTitle: 'الانتقال إلى التنبيه',
+	relatedUrls: 'الروابط المستهدفة:',
+	relatedNext: 'تمييز التالي',
 	linkStatusBroken: 'معطّل',
 	linkStatusUnpublished: 'غير منشور',
 	linkStatusMarkedBroken: 'معلَّم بأنه معطّل',

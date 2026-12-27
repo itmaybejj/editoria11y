@@ -345,6 +345,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'Tarkista tämä linkki',
 	linkHiddenBadge: 'Piilotettu linkkihälytys',
 	linkJumpTitle: 'Siirry hälytykseen',
+	relatedUrls: 'Linkitetyt URL-osoitteet:',
+	relatedNext: 'Korosta seuraava',
 	linkStatusBroken: 'Rikkinäinen',
 	linkStatusUnpublished: 'Julkaisematon',
 	linkStatusMarkedBroken: 'Merkitty rikkinäiseksi',

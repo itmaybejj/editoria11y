@@ -351,6 +351,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'Pārbaudiet šo saiti',
 	linkHiddenBadge: 'Slēpts saites brīdinājums',
 	linkJumpTitle: 'Pāriet uz brīdinājumu',
+	relatedUrls: 'Saistītie URL:',
+	relatedNext: 'Izcelt nākamo',
 	linkStatusBroken: 'Bojāta',
 	linkStatusUnpublished: 'Nepublicēta',
 	linkStatusMarkedBroken: 'Atzīmēta kā bojāta',

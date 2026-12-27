@@ -330,6 +330,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'Skontrolujte tento odkaz',
 	linkHiddenBadge: 'Skryté upozornenie na odkaz',
 	linkJumpTitle: 'Prejsť na upozornenie',
+	relatedUrls: 'Prepojené adresy URL:',
+	relatedNext: 'Zvýrazniť ďalší',
 	linkStatusBroken: 'Nefunkčné',
 	linkStatusUnpublished: 'Nepublikované',
 	linkStatusMarkedBroken: 'Označené ako nefunkčné',

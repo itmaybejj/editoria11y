@@ -6,6 +6,7 @@ import {
 } from '../core/run.js';
 import { resetClass } from '../utils/utils.js';
 import { alignButtons } from '../utils/align.js';
+import { hideRelated, showRelated } from '../core/related.js';
 import { UI } from '../core/ui.js';
 import { isWarningStyled } from '../utils/result-types.js';
 
@@ -142,6 +143,7 @@ export class Ed11yElementResult extends HTMLElement {
       if (UI.inlineAlerts) {
         this.result.element.classList.add(highlightOutline);
       }
+      showRelated(this.result, this.tip);
       requestAnimationFrame(() => alignTip(this.toggle, this.tip, 4, true));
       if (UI.jumpList.length === 0) {
         // todo remove if this race condition is gone.
@@ -158,6 +160,7 @@ export class Ed11yElementResult extends HTMLElement {
         }),
       );
       this.tip.setAttribute('data-ed11y-action', 'shut');
+      hideRelated();
       this.result.highlight?.style.setProperty('opacity', '0');
       UI.tipOpen = false;
       UI.openTip = {

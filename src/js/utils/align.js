@@ -232,7 +232,7 @@ function editableFocused() {
 
 // Convert an iframe-relative rect into main-document viewport coordinates:
 // scale it by the frame's zoom, then offset it by the frame's position.
-function toMainDocRect(rect, frame) {
+export function toMainDocRect(rect, frame) {
   const scale = frame.scale || 1;
   return {
     top: rect.top * scale + frame.top,

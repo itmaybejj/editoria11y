@@ -731,6 +731,8 @@
     linkManualBadge: "Preverite to povezavo",
     linkHiddenBadge: "Skrito opozorilo o povezavi",
     linkJumpTitle: "Pojdi na opozorilo",
+    relatedUrls: "Povezani naslovi URL:",
+    relatedNext: "Označi naslednjo",
     linkStatusBroken: "Nedelujoča",
     linkStatusUnpublished: "Neobjavljena",
     linkStatusMarkedBroken: "Označena kot nedelujoča",

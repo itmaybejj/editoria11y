@@ -349,6 +349,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'Tjek dette link',
 	linkHiddenBadge: 'Skjult linkadvarsel',
 	linkJumpTitle: 'Gå til advarsel',
+	relatedUrls: 'URL-adresser, der linkes til:',
+	relatedNext: 'Fremhæv næste',
 	linkStatusBroken: 'Brudt',
 	linkStatusUnpublished: 'Ikke udgivet',
 	linkStatusMarkedBroken: 'Markeret som brudt',

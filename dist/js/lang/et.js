@@ -720,6 +720,8 @@ const interfaceStrings = {
   linkManualBadge: "Kontrolli seda linki",
   linkHiddenBadge: "Peidetud lingiteade",
   linkJumpTitle: "Liigu teate juurde",
+  relatedUrls: "Lingitud URL-id:",
+  relatedNext: "Tõsta esile järgmine",
   linkStatusBroken: "Katkine",
   linkStatusUnpublished: "Avaldamata",
   linkStatusMarkedBroken: "Märgitud katkiseks",

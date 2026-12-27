@@ -841,6 +841,8 @@ const interfaceStrings = {
   linkManualBadge: "このリンクを確認",
   linkHiddenBadge: "非表示のリンク警告",
   linkJumpTitle: "警告へ移動",
+  relatedUrls: "リンク先URL：",
+  relatedNext: "次をハイライト",
   linkStatusBroken: "リンク切れ",
   linkStatusUnpublished: "未公開",
   linkStatusMarkedBroken: "リンク切れとマーク済み",

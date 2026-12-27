@@ -719,6 +719,8 @@
     linkManualBadge: "Periksa tautan ini",
     linkHiddenBadge: "Peringatan tautan tersembunyi",
     linkJumpTitle: "Lompat ke peringatan",
+    relatedUrls: "URL yang ditautkan:",
+    relatedNext: "Sorot berikutnya",
     linkStatusBroken: "Rusak",
     linkStatusUnpublished: "Belum diterbitkan",
     linkStatusMarkedBroken: "Ditandai rusak",

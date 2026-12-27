@@ -713,6 +713,8 @@ const interfaceStrings = {
   linkManualBadge: "Ελέγξτε αυτόν τον σύνδεσμο",
   linkHiddenBadge: "Κρυφή ειδοποίηση συνδέσμου",
   linkJumpTitle: "Μετάβαση στην ειδοποίηση",
+  relatedUrls: "Συνδεδεμένες διευθύνσεις URL:",
+  relatedNext: "Επισήμανση επόμενου",
   linkStatusBroken: "Σπασμένος",
   linkStatusUnpublished: "Μη δημοσιευμένη σελίδα",
   linkStatusMarkedBroken: "Σημάνθηκε ως σπασμένος",

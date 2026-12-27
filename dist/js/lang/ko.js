@@ -718,6 +718,8 @@ const interfaceStrings = {
   linkManualBadge: "이 링크 확인",
   linkHiddenBadge: "숨겨진 링크 알림",
   linkJumpTitle: "알림으로 이동",
+  relatedUrls: "연결된 URL:",
+  relatedNext: "다음 항목 강조 표시",
   linkStatusBroken: "깨짐",
   linkStatusUnpublished: "게시되지 않음",
   linkStatusMarkedBroken: "깨진 링크로 표시됨",

@@ -347,6 +347,8 @@ export const interfaceStrings = {
 	linkManualBadge: 'Проверете тази връзка',
 	linkHiddenBadge: 'Скрито предупреждение за връзка',
 	linkJumpTitle: 'Премини към предупреждението',
+	relatedUrls: 'Свързани URL адреси:',
+	relatedNext: 'Открояване на следващия',
 	linkStatusBroken: 'Повредена',
 	linkStatusUnpublished: 'Непубликувана',
 	linkStatusMarkedBroken: 'Маркирана като повредена',

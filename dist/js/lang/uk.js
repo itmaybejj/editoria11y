@@ -730,6 +730,8 @@ const interfaceStrings = {
   linkManualBadge: "Перевірте це посилання",
   linkHiddenBadge: "Приховане попередження щодо посилання",
   linkJumpTitle: "Перейти до попередження",
+  relatedUrls: "Пов’язані URL-адреси:",
+  relatedNext: "Виділити наступне",
   linkStatusBroken: "Непрацююче",
   linkStatusUnpublished: "Неопубліковане",
   linkStatusMarkedBroken: "Позначене як непрацююче",

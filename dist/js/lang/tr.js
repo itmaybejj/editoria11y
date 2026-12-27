@@ -730,6 +730,8 @@ const interfaceStrings = {
   linkManualBadge: "Bu bağlantıyı kontrol edin",
   linkHiddenBadge: "Gizli bağlantı uyarısı",
   linkJumpTitle: "Uyarıya git",
+  relatedUrls: "Bağlantı verilen URL’ler:",
+  relatedNext: "Sonrakini vurgula",
   linkStatusBroken: "Bozuk",
   linkStatusUnpublished: "Yayımlanmamış",
   linkStatusMarkedBroken: "Bozuk olarak işaretlendi",
