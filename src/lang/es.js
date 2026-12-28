@@ -24,7 +24,7 @@ const testNames = {
 	DUPLICATE_TITLE: 'Este enlace tiene un texto emergente con el mismo texto que el enlace',
 	EMBED_AUDIO: '¿Este audio tiene una transcripción?',
 	EMBED_DATA_VIZ: '¿Esta visualización es accesible?',
-	EMBED_GENERAL: 'Los iframes incrustados requieren revisiones manuales',
+	EMBED_GENERAL: '¿Este proveedor de contenido incrustado está aprobado?',
 	EMBED_MISSING_TITLE: 'Al marco le falta el atributo «title»',
 	EMBED_UNFOCUSABLE: 'Un marco con tabindex="-1" no será accesible con el teclado.',
 	EMBED_VIDEO: '¿Este video está correctamente subtitulado?',
@@ -195,7 +195,7 @@ const tips = {
 
 	EMBED_DATA_VIZ: `<p>Los elementos de visualización incrustados a menudo son difíciles o imposibles de operar con tecnologías de asistencia; pueden resultar difíciles de comprender para personas con baja visión o daltonismo, y pueden requerir mucho desplazamiento horizontal en teléfonos.</p><p>${why.fix}A menos que este contenido incrustado tenga alto contraste visual, se pueda operar con el teclado <strong><em>y</em></strong> pueda describirlo un lector de pantalla, agregue un formato alternativo equivalente, como una descripción textual, una tabla de datos o una hoja de cálculo descargable.</p>`,
 
-	EMBED_GENERAL: 'Los verificadores automáticos no pueden evaluar el contenido dentro de elementos incrustados. Asegúrese de que alguien haya comprobado que todas las imágenes dentro de este contenido incrustado tengan texto alternativo, que los videos tengan subtítulos, que el texto tenga suficiente contraste y que los enlaces y los botones sean <a href="https://webaim.org/techniques/keyboard/">accesibles con el teclado</a>.',
+	EMBED_GENERAL: `<p>Los verificadores automáticos no pueden evaluar el contenido dentro de elementos incrustados. Asegúrese de que alguien haya comprobado que todas las imágenes dentro de este contenido incrustado tengan texto alternativo, que los videos tengan subtítulos, que el texto tenga suficiente contraste y que los enlaces y los botones sean <a href="https://webaim.org/techniques/keyboard/">accesibles con el teclado</a>.</p><p>${why.fix}Marque como OK después de una revisión manual.</p>`,
 
 	EMBED_MISSING_TITLE: `<p>Los contenidos incrustados necesitan un nombre accesible que describa su contenido para los lectores de pantalla.</p><p>${why.fix}Agregue un atributo <code>title</code> o <code>aria-label</code> único.</p>`,
 

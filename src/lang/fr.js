@@ -24,7 +24,7 @@ const testNames = {
 	DUPLICATE_TITLE: 'Ce lien possède une info-bulle contenant le même texte que le lien',
 	EMBED_AUDIO: 'Cet audio a-t-il une transcription ?',
 	EMBED_DATA_VIZ: 'Cette visualisation est-elle accessible ?',
-	EMBED_GENERAL: 'Les iframes intégrées nécessitent des vérifications manuelles',
+	EMBED_GENERAL: 'Ce fournisseur de contenu intégré est-il approuvé ?',
 	EMBED_MISSING_TITLE: 'Le cadre ne possède pas d’attribut « title »',
 	EMBED_UNFOCUSABLE: 'Un cadre avec tabindex="-1" ne sera pas accessible au clavier.',
 	EMBED_VIDEO: 'Cette vidéo est-elle correctement sous-titrée ?',
@@ -217,7 +217,7 @@ export const tips = {
 
 	EMBED_DATA_VIZ: `<p>Les visualisations intégrées sont souvent difficiles, voire impossibles, à utiliser pour les technologies d’assistance ; elles peuvent être difficiles à comprendre pour les personnes malvoyantes ou daltoniennes, et nécessiter un défilement horizontal important sur mobile.</p><p>${why.fix}À moins que cette visualisation ne présente un contraste visuel élevé, soit entièrement utilisable au clavier <strong><em>et</em></strong> décrite par un lecteur d’écran, ajoutez un format équivalent (description textuelle, tableau de données ou feuille de calcul téléchargeable).</p>`,
 
-	EMBED_GENERAL: `Les vérificateurs automatiques ne peuvent pas analyser le contenu des éléments intégrés. Assurez-vous que toutes les images ont un texte alternatif, que les vidéos ont des sous-titres, que le texte a un contraste suffisant et que les liens et boutons sont <a href="https://webaim.org/techniques/keyboard/">accessibles au clavier</a>.`,
+	EMBED_GENERAL: `<p>Les vérificateurs automatiques ne peuvent pas analyser le contenu des éléments intégrés. Assurez-vous que toutes les images ont un texte alternatif, que les vidéos ont des sous-titres, que le texte a un contraste suffisant et que les liens et boutons sont <a href="https://webaim.org/techniques/keyboard/">accessibles au clavier</a>.</p><p>${why.fix}Marquez comme OK après une vérification manuelle.</p>`,
 
 	EMBED_MISSING_TITLE: `<p>Les contenus intégrés doivent avoir un nom accessible décrivant leur contenu pour les lecteurs d’écran.</p><p>${why.fix}Fournissez un attribut <code>title</code> ou <code>aria-label</code> unique.</p>`,
 
