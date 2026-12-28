@@ -24,7 +24,7 @@ const testNames = {
 	DUPLICATE_TITLE: 'Dieser Link hat einen Tooltip mit dem gleichen Text wie der Link',
 	EMBED_AUDIO: 'Gibt es für diesen Audioinhalt ein Transkript?',
 	EMBED_DATA_VIZ: 'Ist diese Visualisierung barrierefrei?',
-	EMBED_GENERAL: 'Eingebettete iFrames erfordern manuelle Prüfungen',
+	EMBED_GENERAL: 'Ist dies ein zugelassener Anbieter für Einbettungen?',
 	EMBED_MISSING_TITLE: 'Frame ohne „title“-Attribut',
 	EMBED_UNFOCUSABLE: 'Frame mit tabindex="-1" ist nicht per Tastatur erreichbar.',
 	EMBED_VIDEO: 'Ist dieses Video korrekt untertitelt?',
@@ -204,7 +204,7 @@ const tips = {
 
 	EMBED_DATA_VIZ: `<p>Eingebettete Visualisierungen sind häufig schwer oder gar nicht mit Hilfstechnologien bedienbar, für Menschen mit Sehbeeinträchtigung oder Farbenblindheit oft schwer verständlich und erfordern auf Smartphones oft umfangreiches horizontales Scrollen.</p><p>${why.fix}Wenn diese Einbettung nicht gleichzeitig kontrastreich, per Tastatur bedienbar <strong><em>und</em></strong> für Screenreader beschreibbar ist, fügen Sie ein gleichwertiges alternatives Format hinzu, z. B. eine Textbeschreibung, eine Datentabelle oder eine Tabellenkalkulationsdatei zum Herunterladen.</p>`,
 
-	EMBED_GENERAL: 'Automatisierte Prüfwerkzeuge können Inhalte innerhalb von Einbettungen nicht testen. Stellen Sie sicher, dass jemand geprüft hat, ob alle Bilder in dieser Einbettung Alt-Text haben, Videos Untertitel haben, Text ausreichenden Kontrast hat und Links und Schaltflächen <a href="https://webaim.org/techniques/keyboard/">per Tastatur bedienbar</a> sind.',
+	EMBED_GENERAL: `<p>Automatisierte Prüfwerkzeuge können Inhalte innerhalb von Einbettungen nicht testen. Stellen Sie sicher, dass jemand geprüft hat, ob alle Bilder in dieser Einbettung Alt-Text haben, Videos Untertitel haben, Text ausreichenden Kontrast hat und Links und Schaltflächen <a href="https://webaim.org/techniques/keyboard/">per Tastatur bedienbar</a> sind.</p><p>${why.fix}Markieren Sie die Meldung nach einer manuellen Prüfung als OK.</p>`,
 
 	EMBED_MISSING_TITLE: `<p>Eingebettete Inhalte benötigen einen zugänglichen Namen, der ihren Inhalt für Screenreader beschreibt.</p><p>${why.fix}Fügen Sie ein eindeutiges <code>title</code>- oder <code>aria-label</code>-Attribut hinzu.</p>`,
 

@@ -12,7 +12,13 @@ import sprite from './sprite.js';
 import { drawRelated } from '../core/related.js';
 import { UI } from '../core/ui.js';
 import { State } from '../../sa11y-js/core/state.js';
-import { linkTypes, isLinkResult, isSeoResult, isManualLink } from '../utils/result-types.js';
+import {
+  linkTypes,
+  isLinkResult,
+  isSeoResult,
+  isManualLink,
+  isQuestion,
+} from '../utils/result-types.js';
 import { linkMarksAllowed } from '../rulesets/broken-links.js';
 
 export class Ed11yElementTip extends HTMLElement {
@@ -33,7 +39,10 @@ export class Ed11yElementTip extends HTMLElement {
     this.dismissable = this.result.type !== 'error';
     this.dismissed = !!this.result.dismissalStatus;
     this.isLink = isLinkResult(this.result);
-    let badge = this.dismissable ? Lang._('WARNING') : Lang._('ERROR');
+    let badge =
+      this.dismissable && isQuestion(Lang.testNames[this.result.test])
+        ? Lang._('WARNING')
+        : Lang._('ERROR');
     if (this.isLink) {
       // A hidden link alert is neither broken nor a check until restored.
       badge = this.dismissed

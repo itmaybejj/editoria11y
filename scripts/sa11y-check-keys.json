@@ -92,7 +92,7 @@
       "deferred": false
     },
     "EMBED_GENERAL": {
-      "title": "Embedded iframes need manual checks",
+      "title": "Is this an approved embed provider?",
       "deferred": false
     },
     "EMBED_MISSING_TITLE": {
