@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" media="all" href="../dist/css/editoria11y.css">
+    <title>Constrained Alerts Fixture</title>
+    <style>
+        body { margin: 0; }
+        #constrain { margin-left: 100px; width: 600px; }
+    </style>
+</head>
+
+<body>
+    <!-- Offline fixture for e2e/tests/realign.spec.js: many alerts in one
+         constrainButtons container, as on a CMS page where every alert is.
+         ?inline=true draws the alerts inline rather than attached to the body. -->
+    <main id="constrain">
+        <h1>Constrained alerts fixture</h1>
+    </main>
+    <script src="../dist/js/ed11y.umd.js"></script>
+    <script src="../dist/js/lang/en.umd.js"></script>
+    <script>
+        const main = document.querySelector('main');
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('p');
+            p.innerHTML = `<a href="#somewhere-${i}">click here</a>`;
+            main.append(p);
+        }
+        onload = () => {
+            new Ed11y.Ed11y({
+                lang: Ed11yLangEn.lang,
+                alertMode: 'assertive',
+                inlineAlerts: new URLSearchParams(location.search).get('inline') === 'true',
+                constrainButtons: '#constrain',
+            });
+        };
+    </script>
+</body>
+
+</html>

@@ -116,6 +116,75 @@ test.describe('Ed11y.realign()', () => {
   });
 });
 
+// alignButtons must batch its layout reads ahead of its writes. A read between
+// two writes forces a style recalculation for each alert, which froze pages with
+// many alerts and expensive CSS for over a second per "Next" click.
+for (const inline of [true, false]) {
+  test.describe(`many alerts in one container, inlineAlerts: ${inline}`, () => {
+    const url = `/tests/constrained-alerts.htm?inline=${inline}`;
+
+    /** Realigns, and resolves once that frame and the next have been drawn. */
+    const realign = (page) =>
+      page.evaluate(async () => {
+        Ed11y.realign();
+        const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+        await frame();
+        await frame();
+      });
+
+    test('realigning does not recalculate styles for each alert', async ({ page }) => {
+      await gotoPainted(page, url);
+      await page.waitForTimeout(SETTLE_MS);
+      const alerts = await page.evaluate(() => {
+        // Guard the setup: another mode would pass without testing this one.
+        return { inline: Ed11y.UI.inlineAlerts, count: Ed11y.UI.jumpList.length };
+      });
+      expect(alerts.inline).toBe(inline);
+      expect(alerts.count).toBeGreaterThanOrEqual(40);
+
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Performance.enable');
+      const recalcs = async () => {
+        const { metrics } = await cdp.send('Performance.getMetrics');
+        return metrics.find((metric) => metric.name === 'RecalcStyleCount').value;
+      };
+      // Move every alert: writing an unchanged position invalidates nothing.
+      await page.evaluate(() => {
+        document.querySelector('#constrain').style.marginTop = '50px';
+      });
+      const before = await recalcs();
+      await realign(page);
+      // A handful per pass, whatever the number of alerts.
+      expect((await recalcs()) - before).toBeLessThan(alerts.count / 2);
+    });
+
+    test('alerts stay inside the container after it moves', async ({ page }) => {
+      await gotoPainted(page, url);
+      await page.waitForTimeout(SETTLE_MS);
+      for (const margin of [100, 300, 0]) {
+        await page.evaluate((px) => {
+          document.querySelector('#constrain').style.marginLeft = `${px}px`;
+        }, margin);
+        await realign(page);
+        const { left, right, toggles } = await page.evaluate(() => {
+          const box = document.querySelector('#constrain').getBoundingClientRect();
+          return {
+            left: box.left,
+            right: box.right,
+            toggles: Ed11y.UI.jumpList.map((host) => {
+              const rect = host.shadowRoot.querySelector('.toggle').getBoundingClientRect();
+              return { left: rect.left, right: rect.right };
+            }),
+          };
+        });
+        expect(left).toBe(margin);
+        expect(Math.min(...toggles.map((toggle) => toggle.left))).toBeGreaterThanOrEqual(left);
+        expect(Math.max(...toggles.map((toggle) => toggle.right))).toBeLessThanOrEqual(right);
+      }
+    });
+  });
+}
+
 test('no animation-frame loop keeps running once aligned', async ({ page }) => {
   await gotoSettled(page);
   await typeWords(page, 100);
