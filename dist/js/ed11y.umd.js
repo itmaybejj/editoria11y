@@ -1,6 +1,6 @@
 /*!
 			* Editoria11y accessibility checker
-			* @version 3.0.5-1228
+			* @version 3.0.5-1229
 			* @author John Jameson
 			* @license GPLv2
 			* @copyright © 2026 Princeton University.
@@ -87,6 +87,9 @@
     linkIgnore: "",
     linkIgnoreSpan: "",
     linkIgnoreStrings: [],
+    // Called as (id, link) when the target of a same-page link is not on the page. Return true if
+    // the host knows it exists, e.g. an editor that does not print ids until the page is saved.
+    inPageTargetExists: null,
     paragraphIgnore: "table p",
     ignoreContentOutsideRoots: false,
     ignoreByTest: {
@@ -137,6 +140,13 @@
     contrastAlgorithm: "AA",
     // AA, AAA, APCA
     // Other plugins
+    // With 'listen', add results when `sa11y-custom-checks` fires, then dispatch `sa11y-resume`
+    // within `delayCustomCheck` ms. Later answers are ignored. If your checks are asynchronous,
+    // echo the run ID, so that an answer to an earlier check is ignored too:
+    //   document.addEventListener('sa11y-custom-checks', async ({ detail: { runId } }) => {
+    //     // ...
+    //     document.dispatchEvent(new CustomEvent('sa11y-resume', { detail: { runId } }));
+    //   });
     customChecks: false,
     formLabelsPlugin: true,
     embeddedContentPlugin: true,
@@ -358,7 +368,9 @@
       finished: 0
     },
     dismissedResults: [],
-    start: 0
+    start: 0,
+    // Goes up with every check. Not reset, or an old check could be mistaken for a new one.
+    runId: 0
   };
   function removeAlert() {
     if (State.option.headless) return;
@@ -1582,8 +1594,10 @@
     }
     const labelledBy = element.getAttribute("aria-labelledby");
     if (!recursing && labelledBy) {
+      const tree = element.getRootNode();
+      const scope = tree.getElementById ? tree : element.ownerDocument;
       return labelledBy.split(/\s+/).filter((id) => id.trim()).map((id) => {
-        const targetElement = document.querySelector(`#${CSS.escape(id)}`);
+        const targetElement = scope.getElementById(id);
         return targetElement ? computeAccessibleName(targetElement, "", 1) : "";
       }).join(" ");
     }
@@ -2131,7 +2145,7 @@
       });
     }
   }
-  const version = "3.0.5-1228";
+  const version = "3.0.5-1229";
   const sprite = {
     alts: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M160 80l352 0c9 0 16 7 16 16l0 224c0 8.8-7.2 16-16 16l-21 0L388 179c-4-7-12-11-20-11s-16 4-20 11l-52 80-12-17c-5-6-12-10-19-10s-15 4-19 10L176 336 160 336c-9 0-16-7-16-16l0-224c0-9 7-16 16-16zM96 96l0 224c0 35 29 64 64 64l352 0c35 0 64-29 64-64l0-224c0-35-29-64-64-64L160 32c-35 0-64 29-64 64zM48 120c0-13-11-24-24-24S0 107 0 120L0 344c0 75 61 136 136 136l320 0c13 0 24-11 24-24s-11-24-24-24l-320 0c-49 0-88-39-88-88l0-224zm208 24a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg>',
     close: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 384 512"><path fill="currentColor" d="M343 151c13-13 13-33 0-46s-33-13-45 0L192 211 87 105c-13-13-33-13-45 0s-13 33 0 45L147 256 41 361c-13 13-13 33 0 45s33 13 45 0L192 301 297 407c13 13 33 13 45 0s13-33 0-45L237 256 343 151z"></path></svg>',
@@ -3099,13 +3113,15 @@ ${this.error.stack}
   };
   function checkLinkText() {
     const linksByName = /* @__PURE__ */ new Map();
-    let anchorNames = null;
-    const hasNamedAnchor = (name) => {
-      if (!anchorNames) {
-        anchorNames = /* @__PURE__ */ new Set();
-        for (const a of document.querySelectorAll("a[name]")) anchorNames.add(a.getAttribute("name"));
+    const anchorNames = /* @__PURE__ */ new WeakMap();
+    const hasNamedAnchor = (doc, name) => {
+      let names = anchorNames.get(doc);
+      if (!names) {
+        names = /* @__PURE__ */ new Set();
+        for (const a of doc.querySelectorAll("a[name]")) names.add(a.getAttribute("name"));
+        anchorNames.set(doc, names);
       }
-      return anchorNames.has(name);
+      return names.has(name);
     };
     const safeDecode = (value) => {
       try {
@@ -3113,6 +3129,16 @@ ${this.error.stack}
       } catch {
         return value;
       }
+    };
+    const inPageTargetExists = ($el, targetId) => {
+      if (!targetId) return false;
+      const doc = $el.ownerDocument;
+      const ariaControls = $el.getAttribute("aria-controls");
+      if (ariaControls && doc.getElementById(ariaControls)) return true;
+      const ids = [.../* @__PURE__ */ new Set([targetId, safeDecode(targetId), encodeURIComponent(targetId)])];
+      if (ids.some((id) => doc.getElementById(id)) || hasNamedAnchor(doc, targetId)) return true;
+      const askHost = State.option.inPageTargetExists;
+      return typeof askHost === "function" && ids.some((id) => askHost(id, $el));
     };
     Elements.Found.Links.forEach(($el) => {
       let hasIssue = false;
@@ -3376,11 +3402,7 @@ ${this.error.stack}
         const hasAttributes = $el.hasAttribute("role") || $el.hasAttribute("aria-haspopup") || $el.hasAttribute("aria-expanded") || $el.hasAttribute("onclick") || isDisabled($el) || !!getCachedClosest($el, 'nav, [role="navigation"]');
         if ((!rawHref || rawHref.startsWith("#")) && getText($el).length !== 0 && !isHiddenAndUnfocusable($el) && !hasAttributes) {
           const targetId = rawHref?.substring(1);
-          const ariaControls = $el.getAttribute("aria-controls");
-          const decodedId = targetId && safeDecode(targetId);
-          const encodedId = targetId && encodeURIComponent(targetId);
-          const targetExists = targetId && (document.getElementById(targetId) || ariaControls && document.getElementById(ariaControls) || decodedId !== targetId && document.getElementById(decodedId) || encodedId !== targetId && document.getElementById(encodedId) || hasNamedAnchor(targetId));
-          if (!targetExists) {
+          if (!inPageTargetExists($el, targetId)) {
             let isFauxButton = false;
             const foldedAccName = foldForMatching(accName);
             const matchedKeyword = Lang.list("POTENTIAL_UI_ELEMENTS").find(
@@ -5382,13 +5404,14 @@ ${this.error.stack}
       pushResult$1({ test: "META_REFRESH", developer: true });
     }
     if (State.option.checks.DUPLICATE_ID) {
-      const scopes = [
-        document.body,
+      const documents = State.option.fixedRoots ? [...new Set(State.option.fixedRoots.map((root) => root.ownerDocument || root))] : [document];
+      const scopes = documents.flatMap((doc) => [
+        doc.body,
         ...Array.from(
-          document.querySelectorAll("[data-sa11y-has-shadow-root]"),
+          doc.querySelectorAll("[data-sa11y-has-shadow-root]"),
           (host) => host.shadowRoot
         )
-      ];
+      ]);
       const exclude = Constants.Exclusions.Container.join(", ");
       scopes.forEach((scope) => {
         getReferencedDuplicateIds(scope, exclude).forEach(({ element: $el, group: group2 }) => {
@@ -6212,6 +6235,10 @@ ${this.error.stack}
     linkIgnoreSpan: ".ed11y-element",
     linkIgnoreStrings: [],
     // @todo cms/documentation this changed to array
+    // Called as (id, link) when the target of a same-page link is not on the page, with the ID as
+    // written in the link and, if that is not known, decoded and encoded. Return true if the target
+    // exists: an editor may not print IDs until the page is saved. Must answer synchronously.
+    inPageTargetExists: null,
     ignoreContentOutsideRoots: false,
     // @todo cms/documentation was headingsOnlyFromCheckRoots
     // Control panel settings
