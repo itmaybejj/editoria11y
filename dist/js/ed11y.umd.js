@@ -5960,6 +5960,9 @@ ${this.error.stack}
         mark.markOffset = mark.getBoundingClientRect();
         mark.markLeft = mark.markOffset.left;
         mark.markTop = mark.markOffset.top;
+        if (mark.result.scrollableParent) {
+          mark.bounds = scrollBoundsFor(mark.result);
+        }
       });
     }
     UI.jumpList.forEach((mark, i) => {
@@ -5995,9 +5998,8 @@ ${this.error.stack}
       let constrainLeft = 0;
       let constrainRight = window.innerWidth;
       if (mark.result.scrollableParent) {
-        const constrained = scrollBoundsFor(mark.result);
-        constrainLeft = constrained.left;
-        constrainRight = constrainLeft + constrained.width;
+        constrainLeft = mark.bounds.left;
+        constrainRight = constrainLeft + mark.bounds.width;
       } else if (mark.result.fixedRoot && UI.positionedFrames[mark.result.fixedRoot]) {
         constrainLeft = UI.positionedFrames[mark.result.fixedRoot].left;
         constrainRight = UI.positionedFrames[mark.result.fixedRoot].right;
