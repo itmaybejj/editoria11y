@@ -1,7 +1,6 @@
 import Lang from '../../sa11y-js/utils/lang.js';
 import find from '../../sa11y-js/utils/find.js';
 import Constants from '../../sa11y-js/utils/constants.js';
-import findShadowComponents from '../../sa11y-js/core/find-shadow-components.js';
 import Elements from '../../sa11y-js/utils/elements.js';
 import ConsoleErrors from '../elements/ed11y-console-error.js';
 import { dismissDigest, prepareDismissal } from '../../sa11y-js/utils/utils.js';
@@ -201,17 +200,20 @@ export function buildElementList(onlyForFilter = false) {
       // todo what if fixed root is a shadow host? What here is used, how?
       UI.roots[i].dataset.ed11yRoot = `${i}`;
     }
+    detectShadow(UI.roots[i]);
     if (UI.roots[i].shadowRoot) {
-      UI.roots[i].setAttribute('data-sa11y-has-shadow-root', '');
-      detectShadow(UI.roots[i]);
       UI.roots[i] = UI.roots[i].shadowRoot;
-    } else {
-      detectShadow(UI.roots[i]);
     }
   }
 
-  // Find all web components on the page.
-  findShadowComponents(State.option);
+  if (
+    State.option.shadowComponents &&
+    !State.option.autoDetectShadowComponents &&
+    !State.option.fixedRoots
+  ) {
+    // Some checks (e.g. headings) also look outside the roots, so listed hosts are needed there.
+    detectShadow(document.body);
+  }
 
   // Find and cache elements.
   if (onlyForFilter) {
@@ -368,47 +370,57 @@ export function elementNotHidden(el) {
   return checkVisibility(el) && !el.closest('[aria-hidden="true"]');
 }
 
+// Shadow roots that have been given our CSS. Kept apart from the marker attribute, which only says
+// that checks should look inside, and which is copied when an editor clones the host.
+const styledShadowRoots = new WeakSet();
+// Listed hosts already reported as having no shadow root.
+const reportedHosts = new WeakSet();
+
+function markShadowHost(host) {
+  if (!host.hasAttribute('data-sa11y-has-shadow-root')) {
+    host.setAttribute('data-sa11y-has-shadow-root', '');
+  }
+  if (!styledShadowRoots.has(host.shadowRoot)) {
+    styledShadowRoots.add(host.shadowRoot);
+    UI.attachCSS(host.shadowRoot);
+    UI.attachCSS(host);
+  }
+}
+
 /**
- * Marks and styles the open shadow roots in a container, which may be in an iframe. The marker is
- * Sa11y's, so that its find() and rulesets look inside them too.
- * @param {Element} container - A root to check, or a shadow host in it.
+ * Marks and styles the open shadow roots in a container, which may be in an iframe, and those
+ * nested in them. The marker is Sa11y's, so that its find() and rulesets look inside them too.
+ * This replaces Sa11y's findShadowComponents().
+ * @param {Element|ShadowRoot} container - Where to look. Marked too, if it is a shadow host.
  */
 export function detectShadow(container) {
-  if (State.option.autoDetectShadowComponents) {
-    const select = `*:not(${Constants.Exclusions.Container.join(', ')}, .ed11y-element)`;
+  const { autoDetectShadowComponents, shadowComponents } = State.option;
+  if (container.shadowRoot) {
+    markShadowHost(container);
+  }
+  if (!autoDetectShadowComponents && !shadowComponents) {
+    return;
+  }
 
-    let search;
-    if (container.shadowRoot && container.shadowRoot.mode === 'open') {
-      if (!container.matches('[data-sa11y-has-shadow-root]')) {
-        container.setAttribute('data-sa11y-has-shadow-root', '');
-        UI.attachCSS(container.shadowRoot);
-        UI.attachCSS(container);
-      }
-      search = container.shadowRoot.querySelectorAll(select);
-    } else {
-      search = container.querySelectorAll(select);
-    }
-    search?.forEach((component) => {
-      if (component.shadowRoot && component.shadowRoot.mode === 'open') {
-        detectShadow(component);
-      }
-    });
-  } else if (State.option.shadowComponents) {
-    const providedShadow = container.querySelectorAll(State.option.shadowComponents);
-    providedShadow.forEach((component) => {
-      if (component.shadowRoot && component.shadowRoot.mode === 'open') {
-        if (!component.matches('[data-sa11y-has-shadow-root]')) {
-          component.setAttribute('data-sa11y-has-shadow-root', '');
-          UI.attachCSS(component.shadowRoot);
-          UI.attachCSS(component);
-        }
-        detectShadow(component);
-      } else {
-        console.warn(
-          `Editoria11y: A specified shadow host has no shadowRoot: ${component.tagName}`,
-        );
+  const ignore = [...Constants.Exclusions.Container, ...Constants.Exclusions.Sa11yElements];
+  const hosts = autoDetectShadowComponents ? '*' : `:is(${shadowComponents})`;
+  const selector = `${hosts}:not(${ignore.join(', ')})`;
+
+  // A query finds every host in its own tree, at any depth, so only shadow roots need recursion.
+  const search = (tree) => {
+    tree.querySelectorAll(selector).forEach((el) => {
+      if (el.shadowRoot) {
+        markShadowHost(el);
+        search(el.shadowRoot);
+      } else if (!autoDetectShadowComponents && !reportedHosts.has(el)) {
+        reportedHosts.add(el);
+        console.warn(`Editoria11y: A specified shadow host has no shadowRoot: ${el.tagName}`);
       }
     });
+  };
+  search(container);
+  if (container.shadowRoot) {
+    search(container.shadowRoot);
   }
 }
 

@@ -2121,28 +2121,6 @@ const Elements = (function myElements() {
     Annotations
   };
 })();
-function findShadowComponents(option) {
-  if (!option) {
-    option = State.option;
-  }
-  if (option.autoDetectShadowComponents) {
-    if (option.fixedRoots) return;
-    const ignore = Constants.Exclusions.Sa11yElements;
-    const root = document.querySelector(option.checkRoot);
-    const search = root ? Array.from(root.querySelectorAll(`*:not(${ignore})`)) : Array.from(document.body.querySelectorAll(`*:not(${ignore})`));
-    search.forEach((component) => {
-      if (component.shadowRoot && component.shadowRoot.mode === "open") {
-        component.setAttribute("data-sa11y-has-shadow-root", "");
-      }
-    });
-  } else if (option.shadowComponents) {
-    const providedShadow = document.querySelectorAll(option.shadowComponents);
-    providedShadow.forEach((component) => {
-      if (!component.shadowRoot) return;
-      component.setAttribute("data-sa11y-has-shadow-root", "");
-    });
-  }
-}
 const version = "3.0.5-1230";
 const sprite = {
   alts: '<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 576 512"><path fill="currentColor" d="M160 80l352 0c9 0 16 7 16 16l0 224c0 8.8-7.2 16-16 16l-21 0L388 179c-4-7-12-11-20-11s-16 4-20 11l-52 80-12-17c-5-6-12-10-19-10s-15 4-19 10L176 336 160 336c-9 0-16-7-16-16l0-224c0-9 7-16 16-16zM96 96l0 224c0 35 29 64 64 64l352 0c35 0 64-29 64-64l0-224c0-35-29-64-64-64L160 32c-35 0-64 29-64 64zM48 120c0-13-11-24-24-24S0 107 0 120L0 344c0 75 61 136 136 136l320 0c13 0 24-11 24-24s-11-24-24-24l-320 0c-49 0-88-39-88-88l0-224zm208 24a32 32 0 1 0 -64 0 32 32 0 1 0 64 0z"></path></svg>',
@@ -2619,15 +2597,14 @@ function buildElementList(onlyForFilter = false) {
     if (State.option.fixedRoots) {
       UI.roots[i].dataset.ed11yRoot = `${i}`;
     }
+    detectShadow(UI.roots[i]);
     if (UI.roots[i].shadowRoot) {
-      UI.roots[i].setAttribute("data-sa11y-has-shadow-root", "");
-      detectShadow(UI.roots[i]);
       UI.roots[i] = UI.roots[i].shadowRoot;
-    } else {
-      detectShadow(UI.roots[i]);
     }
   }
-  findShadowComponents(State.option);
+  if (State.option.shadowComponents && !State.option.autoDetectShadowComponents && !State.option.fixedRoots) {
+    detectShadow(document.body);
+  }
   if (onlyForFilter) {
     Elements.initializeFilterElements();
   } else {
@@ -2742,41 +2719,43 @@ function firstVisibleParent(el) {
 function elementNotHidden(el) {
   return checkVisibility(el) && !el.closest('[aria-hidden="true"]');
 }
+const styledShadowRoots = /* @__PURE__ */ new WeakSet();
+const reportedHosts = /* @__PURE__ */ new WeakSet();
+function markShadowHost(host) {
+  if (!host.hasAttribute("data-sa11y-has-shadow-root")) {
+    host.setAttribute("data-sa11y-has-shadow-root", "");
+  }
+  if (!styledShadowRoots.has(host.shadowRoot)) {
+    styledShadowRoots.add(host.shadowRoot);
+    UI.attachCSS(host.shadowRoot);
+    UI.attachCSS(host);
+  }
+}
 function detectShadow(container) {
-  if (State.option.autoDetectShadowComponents) {
-    const select = `*:not(${Constants.Exclusions.Container.join(", ")}, .ed11y-element)`;
-    let search;
-    if (container.shadowRoot && container.shadowRoot.mode === "open") {
-      if (!container.matches("[data-sa11y-has-shadow-root]")) {
-        container.setAttribute("data-sa11y-has-shadow-root", "");
-        UI.attachCSS(container.shadowRoot);
-        UI.attachCSS(container);
-      }
-      search = container.shadowRoot.querySelectorAll(select);
-    } else {
-      search = container.querySelectorAll(select);
-    }
-    search?.forEach((component) => {
-      if (component.shadowRoot && component.shadowRoot.mode === "open") {
-        detectShadow(component);
-      }
-    });
-  } else if (State.option.shadowComponents) {
-    const providedShadow = container.querySelectorAll(State.option.shadowComponents);
-    providedShadow.forEach((component) => {
-      if (component.shadowRoot && component.shadowRoot.mode === "open") {
-        if (!component.matches("[data-sa11y-has-shadow-root]")) {
-          component.setAttribute("data-sa11y-has-shadow-root", "");
-          UI.attachCSS(component.shadowRoot);
-          UI.attachCSS(component);
-        }
-        detectShadow(component);
-      } else {
-        console.warn(
-          `Editoria11y: A specified shadow host has no shadowRoot: ${component.tagName}`
-        );
+  const { autoDetectShadowComponents, shadowComponents } = State.option;
+  if (container.shadowRoot) {
+    markShadowHost(container);
+  }
+  if (!autoDetectShadowComponents && !shadowComponents) {
+    return;
+  }
+  const ignore = [...Constants.Exclusions.Container, ...Constants.Exclusions.Sa11yElements];
+  const hosts = autoDetectShadowComponents ? "*" : `:is(${shadowComponents})`;
+  const selector = `${hosts}:not(${ignore.join(", ")})`;
+  const search = (tree) => {
+    tree.querySelectorAll(selector).forEach((el) => {
+      if (el.shadowRoot) {
+        markShadowHost(el);
+        search(el.shadowRoot);
+      } else if (!autoDetectShadowComponents && !reportedHosts.has(el)) {
+        reportedHosts.add(el);
+        console.warn(`Editoria11y: A specified shadow host has no shadowRoot: ${el.tagName}`);
       }
     });
+  };
+  search(container);
+  if (container.shadowRoot) {
+    search(container.shadowRoot);
   }
 }
 const handleInitialPanelInteraction = () => {
@@ -8799,15 +8778,6 @@ function paintReady() {
   if (document.querySelector("body")) {
     UI.attachCSS(document);
   }
-  UI.roots.forEach((root) => {
-    if (State.option.shadowComponents) {
-      root.querySelectorAll(State.option.shadowComponents)?.forEach((shadowHost) => {
-        if (shadowHost.shadowRoot) {
-          UI.attachCSS(shadowHost.shadowRoot);
-        }
-      });
-    }
-  });
   UI.bodyStyle = "drawing";
   window.setTimeout(() => {
     UI.bodyStyle = true;

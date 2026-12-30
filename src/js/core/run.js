@@ -698,16 +698,6 @@ export function paintReady() {
     UI.attachCSS(document);
   }
 
-  UI.roots.forEach((root) => {
-    // Shadow elements don't inherit styles, so they need their own copy.
-    if (State.option.shadowComponents) {
-      root.querySelectorAll(State.option.shadowComponents)?.forEach((shadowHost) => {
-        if (shadowHost.shadowRoot) {
-          UI.attachCSS(shadowHost.shadowRoot);
-        }
-      });
-    }
-  });
   UI.bodyStyle = 'drawing';
   window.setTimeout(() => {
     // Let first tips fade in.

@@ -11,10 +11,6 @@ rm -rf ../src/sa11y-lang
 mv src/js ../src/sa11y-js
 mv src/lang ../src/sa11y-lang
 
-# Patches
-# Don't inject Sa11y CSS into shadow components
-cp ../src/sa11y-patch/core/find-shadow-components.js ../src/sa11y-js/core/find-shadow-components.js
-
 cd ../
 rm -rf tmp
 rm src/sa11y-js/interface/console-error.js

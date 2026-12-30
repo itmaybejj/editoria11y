@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>Finding shadow roots</title>
+	<link href="../dist/css/editoria11y.css" rel="stylesheet">
+</head>
+<body>
+	<!-- Fixture for e2e/tests/shadow-roots.spec.js. Lists its shadow hosts in
+	     shadowComponents, or with ?auto-detect, finds them itself. -->
+	<outside-host><template shadowrootmode="open"><h2 class="outside-heading"></h2></template></outside-host>
+
+	<main>
+		<h1>Turtles</h1>
+		<outer-host><template shadowrootmode="open">
+			<h2 class="outer-heading"></h2>
+			<inner-host><template shadowrootmode="open"><p>Turtles all the way down.</p></template></inner-host>
+		</template></outer-host>
+		<empty-host>Not a shadow host.</empty-host>
+		<div class="ignored">
+			<ignored-host><template shadowrootmode="open">
+				<p><a href="#twin">Turtle twins</a></p>
+				<p id="twin">Ignored twin one</p>
+				<p id="twin">Ignored twin two</p>
+			</template></ignored-host>
+		</div>
+	</main>
+
+	<!-- A root that is a shadow host itself, and not the first root. -->
+	<section class="host-root">
+		<template shadowrootmode="open"><slot></slot></template>
+		<slotted-host><template shadowrootmode="open"><h2 class="slotted-heading"></h2></template></slotted-host>
+	</section>
+
+	<script src="../dist/js/ed11y.umd.js"></script>
+	<script src="../dist/js/lang/en.umd.js"></script>
+	<script>
+		new Ed11y.Ed11y({
+			...(window.location.search.includes('auto-detect')
+				? { autoDetectShadowComponents: true }
+				: { shadowComponents: 'outside-host, outer-host, inner-host, empty-host, ignored-host, slotted-host' }),
+			checkRoot: 'main, .host-root',
+			containerIgnore: '.ignored',
+			alertMode: 'assertive',
+			lang: Ed11yLangEn.lang,
+			developerPlugin: true,
+			checks: { DUPLICATE_ID: true },
+		});
+	</script>
+</body>
+</html>
