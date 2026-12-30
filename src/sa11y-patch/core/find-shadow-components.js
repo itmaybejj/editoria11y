@@ -10,6 +10,9 @@ export default function findShadowComponents(option) {
 		option = State.option;
 	}
 	if (option.autoDetectShadowComponents) {
+		// detectShadow() has marked those in fixed roots. checkRoot may not be a selector then.
+		if (option.fixedRoots) return;
+
 		// Elements to ignore.
 		const ignore = Constants.Exclusions.Sa11yElements;
 
@@ -30,6 +33,8 @@ export default function findShadowComponents(option) {
 	} else if (option.shadowComponents) {
 		const providedShadow = document.querySelectorAll(option.shadowComponents);
 		providedShadow.forEach((component) => {
+			// Not ready yet, or closed. detectShadow() would take the marker to mean it is styled.
+			if (!component.shadowRoot) return;
 			component.setAttribute('data-sa11y-has-shadow-root', '');
 			// addStyleUtilities(component);
 			// @todo should we add CSS here?

@@ -202,7 +202,7 @@ export function buildElementList(onlyForFilter = false) {
       UI.roots[i].dataset.ed11yRoot = `${i}`;
     }
     if (UI.roots[i].shadowRoot) {
-      UI.roots[i].setAttribute('data-ed11y-has-shadow-root', 'true');
+      UI.roots[i].setAttribute('data-sa11y-has-shadow-root', '');
       detectShadow(UI.roots[i]);
       UI.roots[i] = UI.roots[i].shadowRoot;
     } else {
@@ -368,14 +368,19 @@ export function elementNotHidden(el) {
   return checkVisibility(el) && !el.closest('[aria-hidden="true"]');
 }
 
+/**
+ * Marks and styles the open shadow roots in a container, which may be in an iframe. The marker is
+ * Sa11y's, so that its find() and rulesets look inside them too.
+ * @param {Element} container - A root to check, or a shadow host in it.
+ */
 export function detectShadow(container) {
   if (State.option.autoDetectShadowComponents) {
     const select = `*:not(${Constants.Exclusions.Container.join(', ')}, .ed11y-element)`;
 
     let search;
     if (container.shadowRoot && container.shadowRoot.mode === 'open') {
-      if (!container.matches('[data-ed11y-has-shadow-root]')) {
-        container.setAttribute('data-ed11y-has-shadow-root', 'true');
+      if (!container.matches('[data-sa11y-has-shadow-root]')) {
+        container.setAttribute('data-sa11y-has-shadow-root', '');
         UI.attachCSS(container.shadowRoot);
         UI.attachCSS(container);
       }
@@ -392,8 +397,8 @@ export function detectShadow(container) {
     const providedShadow = container.querySelectorAll(State.option.shadowComponents);
     providedShadow.forEach((component) => {
       if (component.shadowRoot && component.shadowRoot.mode === 'open') {
-        if (!component.matches('[data-ed11y-has-shadow-root]')) {
-          component.setAttribute('data-ed11y-has-shadow-root', 'true');
+        if (!component.matches('[data-sa11y-has-shadow-root]')) {
+          component.setAttribute('data-sa11y-has-shadow-root', '');
           UI.attachCSS(component.shadowRoot);
           UI.attachCSS(component);
         }

@@ -84,13 +84,22 @@ test.describe('IDs referenced inside an iframe', () => {
     expect(names).toEqual(['Shadow label', '', 'Admin label']);
   });
 
-  test('duplicate IDs are looked for in the content, not the page around it', async ({ page }) => {
-    await gotoPainted(page, PAGE);
-    const found = await page.evaluate(() =>
-      Ed11y.State.results
-        .filter((r) => r.test === 'DUPLICATE_ID')
-        .map((r) => r.element.textContent),
-    );
-    expect(found).toEqual(['Twin two']);
-  });
+  // Including shadow roots in the content, whichever option finds them. The IDs that only a link
+  // to the admin page refers to are not flagged.
+  for (const [option, url] of [
+    ['shadowComponents', PAGE],
+    ['autoDetectShadowComponents', `${PAGE}?auto-detect`],
+  ]) {
+    test(`duplicate IDs are looked for in the content, not the page around it (${option})`, async ({
+      page,
+    }) => {
+      await gotoPainted(page, url);
+      const found = await page.evaluate(() =>
+        Ed11y.State.results
+          .filter((r) => r.test === 'DUPLICATE_ID')
+          .map((r) => r.element.textContent),
+      );
+      expect(found.sort()).toEqual(['Shadow twin two', 'Twin two']);
+    });
+  }
 });

@@ -40,6 +40,8 @@
 <p><button class="labelled" aria-labelledby="label"></button></p>
 <p><button class="unlabelled" aria-labelledby="outer-label"></button></p>
 <p><a href="#twin">Turtle twins</a></p><p id="twin">Twin one</p><p id="twin">Twin two</p>
+<p><a href="/tests/id_frames.htm#admin-twin">Turtle offices</a></p><p id="admin-twin">Not linked one</p><p id="admin-twin">Not linked two</p>
+<shadow-twins><template shadowrootmode="open"><p><a href="#twin">Turtle shades</a></p><p id="twin">Shadow twin one</p><p id="twin">Shadow twin two</p></template></shadow-twins>
 </div>
 </body></html>'></iframe>
 	<iframe id="second" title="Second editor" srcdoc='<!DOCTYPE html>
@@ -59,7 +61,11 @@
 		// The frames have to load first.
 		window.addEventListener('load', () => {
 			const frames = [...document.querySelectorAll('iframe')];
+			const autoDetect = window.location.search.includes('auto-detect');
 			new Ed11y.Ed11y({
+				...(autoDetect
+					? { autoDetectShadowComponents: true }
+					: { shadowComponents: 'shadow-twins' }),
 				alertMode: 'assertive',
 				lang: Ed11yLangEn.lang,
 				inlineAlerts: false,
