@@ -33,6 +33,10 @@ export const defaults = {
   linkIgnore: '[aria-hidden="true"][tabindex="-1"]',
   linkIgnoreSpan: '.ed11y-element',
   linkIgnoreStrings: [], // @todo cms/documentation this changed to array
+  // Called as (id, link) when the target of a same-page link is not on the page, with the ID as
+  // written in the link and, if that is not known, decoded and encoded. Return true if the target
+  // exists: an editor may not print IDs until the page is saved. Must answer synchronously.
+  inPageTargetExists: null,
   ignoreContentOutsideRoots: false, // @todo cms/documentation was headingsOnlyFromCheckRoots
 
   // Control panel settings

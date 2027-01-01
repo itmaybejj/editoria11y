@@ -1,5 +1,5 @@
 # Setup
-* Run `scripts/get.sh` to pull and patch Sa11y library files and install node dependencies.
+* Run `scripts/get.sh` to pull Sa11y library files and install node dependencies.
 * One-time per-clone git config:
   * `git config core.hooksPath scripts/hooks` — installs the pre-commit hook (refuses direct commits to the protected branch and rebuilds dist/ when src/ is staged).
   * `git config merge.theirs.driver "cp -f %B %A"` — registers the custom merge driver referenced by `.gitattributes` so build artifacts (`dist/**` and `scripts/sa11y-check-keys.json`) auto-resolve to the incoming version on `git pull`. They get rebuilt before every commit, so conflicts in them are never meaningful.
@@ -185,13 +185,15 @@ The EARL report (`conformance/reports/earl-report.json`) follows the W3C format 
 2. Run a clean conformance pass: `npm run build && npm run conformance`
 3. Submit via the [ACT implementations page](https://www.w3.org/WAI/standards-guidelines/act/implementations/) or contact group-act-rules@w3.org
 
-## Remaining work
+## Deferred work @todo:
 
 - **Expand rule mapping**: ~23 ACT rules are currently mapped. Run `npm run conformance:discover` to find additional candidates, and `npm run conformance:list -- --unmapped` to see what's left.
 - **Resolve `todo` mappings**: Contrast rules (afw4f7, 09o5cg) use different algorithms; language rules (de46e4) use different approaches; image filename rule (9eb3f6) and SVG rule (7d6734) need validation; menuitem rule (m6b1q3) needs investigation.
-- **Language detection**: Ed11y uses Chrome's `LanguageDetector` API which may not be available in Playwright's Chromium. Language-related test cases may time out or produce `cantTell` results.
+- **Language detection**: uses Chrome's `LanguageDetector` API which may not be available in Playwright's Chromium. Language-related test cases may time out or produce `cantTell` results.
 - **CI integration**: Add a GitHub Actions workflow to run conformance tests on a schedule (weekly) or on demand.
 - **Edge cases**: Some test cases use SVG files or XML. The test runner handles `.svg` extensions but exotic test cases may need special handling.
+- With both shadowComponents and fixedRoots set, listed hosts outside the fixed roots are not marked.
+- find() only looks one shadow root deep, so content in nested hosts is not checked. It also skips the shadow content of a root that is itself a host. Both gaps will need a change to Sa11y's find().
 
 # Distribution
 

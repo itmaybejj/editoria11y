@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<title>References to IDs from inside iframes</title>
+	<link href="../dist/css/editoria11y.css" rel="stylesheet">
+	<style>
+		iframe { display: block; width: 700px; height: 320px; margin: 20px 0 0 300px; }
+	</style>
+</head>
+<body>
+	<!-- Fixture for e2e/tests/id-references.spec.js. The checked content is in
+	     the iframes; this page stands in for the CMS admin page around them, and
+	     none of its IDs may count for the content. -->
+	<div id="outer-only">An element of the admin page</div>
+	<a name="outer-anchor">A named anchor of the admin page</a>
+	<span id="label">Admin label</span>
+	<span id="outer-label">Admin label</span>
+	<p><a href="#outer-twin">Admin link to twins</a></p>
+	<p id="outer-twin">Admin twin one</p>
+	<p id="outer-twin">Admin twin two</p>
+
+	<iframe id="first" title="First editor" srcdoc='<!DOCTYPE html>
+<html lang="en"><head><title>First</title></head><body>
+<div class="root" contenteditable="true">
+<p><a class="to-id" href="#in-first">Turtle diets</a></p>
+<p><a class="to-encoded" href="#caf%C3%A9">Turtle cafes</a></p>
+<p><a class="to-malformed" href="#100%">Turtle scores</a></p>
+<p><a class="to-name" href="#named-in-first">Turtle names</a></p>
+<p><a class="to-controlled" href="#missing-panel" aria-controls="in-first">Turtle panels</a></p>
+<p><a class="to-outer-id" href="#outer-only">Turtle admins</a></p>
+<p><a class="to-outer-name" href="#outer-anchor">Turtle anchors</a></p>
+<p><a class="to-second" href="#in-second">Turtle habitats</a></p>
+<p><a class="to-host" href="#host-%C3%A9">Turtle hosts</a></p>
+<p><a class="to-nothing" href="#nothing">Turtle nothings</a></p>
+<p><a class="to-menu" href="#host-menu">Menu</a></p>
+<p id="in-first">Leaves.</p><p id="café">Coffee.</p><p id="100%">Perfect.</p>
+<p><a name="named-in-first">Named</a></p>
+<p><span id="label">Frame label</span></p>
+<p><button class="labelled" aria-labelledby="label"></button></p>
+<p><button class="unlabelled" aria-labelledby="outer-label"></button></p>
+<p><a href="#twin">Turtle twins</a></p><p id="twin">Twin one</p><p id="twin">Twin two</p>
+<p><a href="/tests/id_frames.htm#admin-twin">Turtle offices</a></p><p id="admin-twin">Not linked one</p><p id="admin-twin">Not linked two</p>
+<shadow-twins><template shadowrootmode="open"><p><a href="#twin">Turtle shades</a></p><p id="twin">Shadow twin one</p><p id="twin">Shadow twin two</p></template></shadow-twins>
+</div>
+</body></html>'></iframe>
+	<iframe id="second" title="Second editor" srcdoc='<!DOCTYPE html>
+<html lang="en"><head><title>Second</title></head><body>
+<div class="root" contenteditable="true">
+<p><a class="from-second" href="#named-in-first">Turtle rivals</a></p>
+<p id="in-second">Ponds.</p>
+</div>
+</body></html>'></iframe>
+
+	<script src="../dist/js/ed11y.umd.js"></script>
+	<script src="../dist/js/lang/en.umd.js"></script>
+	<script>
+		// The CMS knows IDs the editor does not render.
+		window.hostIds = ['host-é', 'host-menu'];
+		window.hostQueries = [];
+		// The frames have to load first.
+		window.addEventListener('load', () => {
+			const frames = [...document.querySelectorAll('iframe')];
+			const autoDetect = window.location.search.includes('auto-detect');
+			new Ed11y.Ed11y({
+				...(autoDetect
+					? { autoDetectShadowComponents: true }
+					: { shadowComponents: 'shadow-twins' }),
+				alertMode: 'assertive',
+				lang: Ed11yLangEn.lang,
+				inlineAlerts: false,
+				developerPlugin: true,
+				fixedRoots: frames.map((frame) => frame.contentDocument.querySelector('.root')),
+				framePositioners: frames,
+				inPageTargetExists: (id, link) => {
+					window.hostQueries.push([id, link.className]);
+					return window.hostIds.includes(id);
+				},
+				checks: { DUPLICATE_ID: true, BTN_EMPTY_LABELLEDBY: true, LINK_MAYBE_BUTTON: true },
+			});
+		});
+	</script>
+</body>
+</html>
